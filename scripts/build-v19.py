@@ -199,7 +199,9 @@ new=new.replace("documented reference groups associated with this named city. Ma
 new=new.replace("documented reference groups · ","portfolio references · ").replace("source records · ","entries · ").replace(". This is not a count of completed projects.",".")
 new=new.replace("reference groups ('+recordCount+' source records) · '+unlocatedCount+' unlocated records","portfolio references ('+recordCount+' entries) · '+unlocatedCount+' additional works")
 new=new.replace("const k=", "const k=")
-new=new.replace("view(innerWidth<=760?'africa':'world');render();",Path("editorial-upgrade/v19-camera.js").read_text()+"\nview(innerWidth<=760?'africa':'world');render();")
+needle="view(innerWidth<=760?'africa':'world');render();"
+left,ending=new.rsplit(needle,1)
+new=left+Path("editorial-upgrade/v19-camera.js").read_text()+"\n"+needle+ending
 assert "data-v19-fullscreen" in new
 motion.write_text(code[:-(len(old)+1)]+"\n"+new,encoding="utf-8")
 # Check actual public text, excluding the exact historical source register and internal metadata.

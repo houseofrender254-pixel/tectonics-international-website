@@ -264,7 +264,8 @@ for item in area.select("[data-atlas-group]"):
     if not g:continue
     r=g["display"];a=item.select_one("h4 a")
     if a:settext(a,r["title"]+" ↗")
-    item["data-atlas-search"]=" ".join([r["country"],r["category"]]+[q["title"]+" "+q["description"] for q in g["records"]])
+    country_info=next(c for c in geo["countries"] if c["code"]==r["country"])
+    item["data-atlas-search"]=" ".join([country_info["name"],country_info["region"],r["category"]]+[q["title"]+" "+q["description"]+" "+str(q.get("location_evidence",""))+" "+", ".join(x["name"] for x in q.get("locality_references",[])) for q in g["records"]])
 for item in area.select(".atlas-unpinned-record"):
     a=item.select_one("h4 a");r=next((r for r in geo["unlocated_records"] if a and r["url"]==a["href"]),None)
     if r:settext(a,r["title"]+" ↗");item["data-atlas-search"]=r["title"]+" "+r["description"]+" "+r["category"]

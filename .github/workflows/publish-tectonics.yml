@@ -1,4 +1,4 @@
-name: Validate and publish TECTONICS V2.3 to GitHub Pages
+name: Validate and publish TECTONICS V2.3.1 to GitHub Pages
 on:
   push:
     branches: [main, v2-3-editorial-consolidation]
@@ -64,7 +64,41 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Check scope of geographical index move
+        id: v231-scope
+        run: |
+          python - <<'PY'
+          import os,subprocess
+          changes=subprocess.check_output(["git","diff","--name-only","6a23197ce88d6e8d89964982d5d122adfa2eeee2","HEAD"],text=True).splitlines()
+          allowed={"consolidation-v23/move-geographical-index.py","consolidation-v23/geographical-index.js","consolidation-v23/geographical-index.css","consolidation-v23/test-geographical-index.py",".github/workflows/publish-tectonics.yml"}
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write("isolated="+str(set(changes)<=allowed).lower()+"\n")
+          PY
+      - name: Retrieve verified V2.3 production artifact
+        if: steps.v231-scope.outputs.isolated == 'true'
+        id: v231-download
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          run-id: 49105026697
+          github-token: ${{ github.token }}
+          path: _v23_baseline
+      - name: Restore verified V2.3 production site
+        id: v231-base
+        if: steps.v231-download.outcome == 'success'
+        run: |
+          python - <<'PY'
+          import tarfile,pathlib,json
+          dest=pathlib.Path("_site").resolve();dest.mkdir()
+          with tarfile.open("_v23_baseline/artifact.tar") as t:
+              members=t.getmembers()
+              assert all((dest/m.name).resolve().is_relative_to(dest) and (m.isfile() or m.isdir()) for m in members)
+              t.extractall(dest,filter="data")
+          assert json.loads((dest/"release.json").read_text())=={"version":"V2.3","commit":"6a23197ce88d6e8d89964982d5d122adfa2eeee2"}
+          assert len(list(dest.rglob("*.html")))==127
+          PY
       - name: Verify the V2.3 change scope
+        if: steps.v231-base.outcome != 'success'
         id: scope
         run: |
           python - <<'PY'
@@ -77,7 +111,7 @@ jobs:
           print("Isolated editorial upgrade:",isolated,"changed paths:",changes)
           PY
       - name: Retrieve validated V2.2.1 production artifact
-        if: steps.scope.outputs.isolated == 'true'
+        if: steps.v231-base.outcome != 'success' && steps.scope.outputs.isolated == 'true'
         continue-on-error: true
         id: baseline-download
         uses: actions/download-artifact@v4
@@ -88,7 +122,7 @@ jobs:
           path: _validated-base
       - name: Restore exact validated V2.2.1 production baseline
         id: hero-base
-        if: steps.baseline-download.outcome == 'success'
+        if: steps.v231-base.outcome != 'success' && steps.baseline-download.outcome == 'success'
         run: |
           python - <<'PY'
           import tarfile,pathlib,json
@@ -105,7 +139,7 @@ jobs:
           assert "approved-aerial-2048.webp" in (dest/"index.html").read_text()
           PY
       - name: Verify base release and apply V1.3 client upgrade
-        if: steps.hero-base.outcome != 'success'
+        if: steps.v231-base.outcome != 'success' && steps.hero-base.outcome != 'success'
         run: |
           echo '78e2eab436b8aad76eca1289ac2ced163a104c9cb23f8076b6ab8b27bf5cd8ba  tectonics-v1-2-site.zip' | sha256sum -c -
           python - <<'PY'
@@ -173,7 +207,7 @@ jobs:
           print(json.dumps(report,indent=2))
           PY
       - name: Apply gallery, brand and client upgrade
-        if: steps.hero-base.outcome != 'success'
+        if: steps.v231-base.outcome != 'success' && steps.hero-base.outcome != 'success'
         run: |
           python -m pip install --quiet beautifulsoup4 Pillow playwright shapely
           python scripts/build-v14.py
@@ -196,7 +230,7 @@ jobs:
           Path("_site/release.json").write_text(json.dumps({"version":"V2.2.1","commit":os.environ["GITHUB_SHA"]}))
           PY
       - name: Replace only the approved homepage image
-        if: steps.hero-base.outcome != 'success'
+        if: steps.v231-base.outcome != 'success' && steps.hero-base.outcome != 'success'
         run: |
           python -m pip install --quiet Pillow beautifulsoup4 playwright
           python scripts/replace-home-hero.py
@@ -206,7 +240,7 @@ jobs:
           Path('_site/release.json').write_text(json.dumps({'version':'V2.2.1','commit':os.environ['GITHUB_SHA']}))
           PY
       - name: Real browser acceptance tests
-        if: steps.hero-base.outcome != 'success'
+        if: steps.v231-base.outcome != 'success' && steps.hero-base.outcome != 'success'
         run: |
           python -m playwright install --with-deps chromium firefox webkit
           python scripts/render-v20.py
@@ -220,11 +254,12 @@ jobs:
           python scripts/test-v20.py
           python scripts/test-v21.py
       - name: Verify new homepage image across desktop, tablet and mobile
-        if: steps.hero-base.outcome != 'success'
+        if: steps.v231-base.outcome != 'success' && steps.hero-base.outcome != 'success'
         run: |
           python -m playwright install --with-deps chromium
           python scripts/test-home-hero.py
       - name: Consolidate the V2.3 architecture website
+        if: steps.v231-base.outcome != 'success'
         run: |
           python -m pip install --quiet Pillow beautifulsoup4 playwright
           python scripts/build-v23.py
@@ -235,14 +270,29 @@ jobs:
           Path('_site/release.json').write_text(json.dumps({'version':'V2.3','commit':os.environ['GITHUB_SHA']}))
           PY
       - name: Verify final editorial site in real browsers
+        if: steps.v231-base.outcome != 'success'
         run: |
           python -m playwright install --with-deps chromium firefox webkit
           python scripts/test-v23.py
+      - name: Move complete geographical index into its dedicated page
+        run: |
+          python -m pip install --quiet beautifulsoup4 playwright
+          python consolidation-v23/move-geographical-index.py
+          node --check _site/motion.js
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          Path('_site/release.json').write_text(json.dumps({'version':'V2.3.1','commit':os.environ['GITHUB_SHA']}))
+          PY
+      - name: Verify atlas and geographical index in real browsers
+        run: |
+          python -m playwright install --with-deps chromium firefox webkit
+          python consolidation-v23/test-geographical-index.py
       - name: Retain independently verifiable build
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tectonics-v2-3-verification
+          name: tectonics-v2-3-1-verification
           path: |
             release-verification.json
             v14-verification.json
@@ -268,6 +318,8 @@ jobs:
             home-hero-qa
             v23-verification.json
             v23-qa
+            v231-verification.json
+            v231-qa
             _site/assets/flagship/source.json
             _site/assets/design-study/stage-*.webp
       - uses: actions/upload-pages-artifact@v3
@@ -300,7 +352,7 @@ jobs:
           for attempt in range(8):
               try:
                   release=json.loads(read("release.json?sha="+os.environ["GITHUB_SHA"]))
-                  assert release["commit"]==os.environ["GITHUB_SHA"] and release["version"]=="V2.3",release
+                  assert release["commit"]==os.environ["GITHUB_SHA"] and release["version"]=="V2.3.1",release
                   home=read("").decode()
                   gallery=read("gallery/").decode()
                   clients=read("clients/").decode()
@@ -308,7 +360,10 @@ jobs:
                   study_html=read("design-intelligence/").decode()
                   assert "color:#FC6F00" in home and "v23-region-preview" in home and "v23-intelligence-grid" in home
                   assert "rp-directory" not in home and "v20-study" not in home
-                  assert "v23-full-atlas" in atlas and "rp-directory" in atlas and "data-atlas-locality" in atlas
+                  assert "v23-full-atlas" in atlas and "rp-directory" not in atlas and "data-atlas-locality" in atlas
+                  index=read("geographical-index/").decode()
+                  assert "PORTFOLIO / GEOGRAPHICAL INDEX" in index and "data-geographical-index" in index and "rp-directory" in index
+                  assert "geographical-index/index.html" in atlas and "geographical-index/index.html" in read("projects/").decode()
                   assert "tower-v22" in study_html and "data-tower-cinema" in study_html
                   assert "company-gallery-v14" in gallery and "company-viewer" in gallery and "v23-client-page" in clients
                   manifest=json.loads(read("assets/company-gallery/source-manifest.json"))
@@ -342,7 +397,7 @@ jobs:
                   for group in service.values():
                       for image in group["images"]:
                           assert hashlib.sha256(read("assets/service-projects/"+image["file"])).hexdigest()==image["sha256"]
-                  print("LIVE V2.3 VERIFIED:",base,release,portfolio["total"],"portfolio records;",geo["eligible_records"],"mapped")
+                  print("LIVE V2.3.1 VERIFIED:",base,release,portfolio["total"],"portfolio records;",geo["eligible_records"],"mapped")
                   break
               except Exception as e:
                   print("Live check attempt",attempt+1,repr(e))

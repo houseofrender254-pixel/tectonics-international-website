@@ -1,13 +1,15 @@
-name: Publish TECTONICS V1.2 to GitHub Pages
+name: Publish TECTONICS V1.3 to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['tectonics-v1-2-site.zip']
+    paths:
+      - 'tectonics-v1-2-site.zip'
+      - 'client-upgrade/**'
+      - 'assets/brand/reference-clients/**'
+      - '.github/workflows/publish-tectonics.yml'
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -18,37 +20,90 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Verify and extract approved release
-        shell: bash
+      - name: Verify base release and apply V1.3 client upgrade
         run: |
           echo '78e2eab436b8aad76eca1289ac2ced163a104c9cb23f8076b6ab8b27bf5cd8ba  tectonics-v1-2-site.zip' | sha256sum -c -
           python - <<'PY'
-          import zipfile
+          import hashlib, json, re, shutil, zipfile
+          from html.parser import HTMLParser
           from pathlib import Path
-          dest = Path('_site').resolve()
-          with zipfile.ZipFile('tectonics-v1-2-site.zip') as z:
-              assert len(z.infolist()) == 304
-              assert z.testzip() is None
+          from urllib.parse import urlsplit, unquote
+          dest=Path("_site").resolve()
+          with zipfile.ZipFile("tectonics-v1-2-site.zip") as z:
+              assert len(z.infolist())==304 and z.testzip() is None
               for entry in z.infolist():
-                  assert (dest / entry.filename).resolve().is_relative_to(dest)
-                  assert ((entry.external_attr >> 16) & 0o170000) != 0o120000
+                  assert (dest/entry.filename).resolve().is_relative_to(dest)
+                  assert ((entry.external_attr>>16)&0o170000)!=0o120000
               z.extractall(dest)
-          assert (dest / 'index.html').is_file()
-          assert (dest / 'motion.js').is_file()
-          assert (dest / 'styles.css').is_file()
-          assert (dest / '.nojekyll').is_file()
+          logos={
+              "client-boma.png":"037e3f7565397424b28a5abf0a6f1551fa4abb4945beeeff8e221a2aa14aa006",
+              "client-ministry.png":"33cb219c8efc3792846ed3a79e62b9d8e82f4dd29bd0f0a072eb1afcaf411d2f",
+              "client-ahb.png":"d11b1e9f523a58894188ce50a6546c648331e50b41c9cf8a714abfac2b400610",
+              "client-government.png":"bea0756dc8d1c209495056f8b3f4941eca411450be4fefd1765b79d3cc3605c4"
+          }
+          source=Path("assets/brand/reference-clients")
+          logo_dest=dest/"assets/brand/reference-clients"
+          logo_dest.mkdir(parents=True,exist_ok=True)
+          for name,digest in logos.items():
+              data=(source/name).read_bytes()
+              assert hashlib.sha256(data).hexdigest()==digest, name
+              (logo_dest/name).write_bytes(data)
+          shutil.copy2(source/"source-manifest.json",logo_dest/"source-manifest.json")
+          p=dest/"clients/index.html"
+          html=p.read_text(encoding="utf-8")
+          opening=Path("client-upgrade/opening.html").read_text(encoding="utf-8")
+          html,n=re.subn(r'(<main id="main">)<section class="route-hero">.*?</section>',lambda m:m.group(1)+opening,html,count=1,flags=re.S)
+          assert n==1
+          html=html.replace('<section class="editorial"><div class="section-label eyebrow">APPROVED ARCHIVE</div>','<section class="editorial client-archive"><div class="section-label eyebrow">COMPANY PROFILE ARCHIVE</div>',1)
+          html=html.replace('<h2 class="reveal">Selected project references</h2>','<h2 class="reveal">Additional project references</h2><p class="client-archive-note">Historical references from the company profile are presented separately from the four programme identities on the reference website. They do not establish current appointments or endorsements.</p>',1)
+          html=html.replace('<title>Selected organisations | TECTONICS INTERNATIONAL</title>','<title>Clients &amp; Public-Sector Programmes | TECTONICS INTERNATIONAL</title>',1)
+          html=html.replace('content="Architecture, planning, interior design and project management." name="description"','content="Explore selected client and public-sector programme identities, and Tectonics International’s historical project references." name="description"',1)
+          html=html.replace('<a class="navlink" href="../clients/index.html">','<a aria-current="page" class="navlink" href="../clients/index.html">',1)
+          assert html.count('data-client-file=')==8
+          p.write_text(html,encoding="utf-8")
+          for name,overlay in [("styles.css","client.css"),("motion.js","client.js")]:
+              with (dest/name).open("a",encoding="utf-8") as f:
+                  f.write("\n"+Path("client-upgrade",overlay).read_text(encoding="utf-8"))
+          assert (dest/"index.html").is_file() and (dest/".nojekyll").is_file()
+          class Audit(HTMLParser):
+              def __init__(self,page): super().__init__();self.page=page;self.count=0;self.missing=[]
+              def handle_starttag(self,tag,attrs):
+                  for k,v in attrs:
+                      if k not in ("href","src","data-full") or not v: continue
+                      u=urlsplit(v)
+                      if u.scheme or u.netloc or not u.path: continue
+                      path=unquote(u.path)
+                      resolved=(self.page.parent/path).resolve()
+                      self.count+=1
+                      if not resolved.is_relative_to(dest) or not resolved.exists(): self.missing.append((str(self.page.relative_to(dest)),v))
+          pages=list(dest.rglob("*.html"))
+          assert len(pages)==121,len(pages)
+          count=0; missing=[]
+          for page in pages:
+              a=Audit(page);a.feed(page.read_text(encoding="utf-8"));count+=a.count;missing+=a.missing
+          assert not missing,missing[:15]
+          report={"version":"V1.3","html_pages":len(pages),"local_references":count,"missing_references":len(missing),"exact_logo_hashes_verified":len(logos)}
+          Path("release-verification.json").write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
           PY
-      - uses: actions/configure-pages@v5
+      - name: Retain independently verifiable build
+        uses: actions/upload-artifact@v4
+        with:
+          name: tectonics-v1-3-verification
+          path: release-verification.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/configure-pages@v5
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4

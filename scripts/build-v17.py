@@ -9,7 +9,7 @@ from urllib.parse import urlsplit,unquote
 from bs4 import BeautifulSoup
 from shapely.geometry import shape
 ROOT=Path(sys.argv[1] if len(sys.argv)>1 else "_site").resolve()
-SOURCE="https://drive.google.com/file/d/1FF3ACQ1LqsIeZ3kW1gMcqkDOxyrUg6Uk/view"
+SOURCE="TECTONICS INTERNATIONAL PROFILE - REVISED.pdf, sections 5.10–5.20"
 GEO=Path("geography/natural-earth-110m-v5.1.1.geojson")
 GM=json.loads(Path("geography/source.json").read_text())
 assert hashlib.sha256(GEO.read_bytes()).hexdigest()==GM["vendored_sha256"]
@@ -23,7 +23,7 @@ def esc(s):return E(str(s),quote=True)
 # published portfolio record, not by a separate list of countries of engagement.
 # More specific location evidence takes priority over a client nationality.
 rules=[
- ("RWA",r"\b(?:Rwanda|Kigali|Rwandan)\b"),
+ ("RWA",r"\b(?:Rwanda|Kigali)\b"),
  ("TZA",r"\b(?:Tanzania|Tanzanian Parliament|Dar.es.salaam|Dodoma)\b"),
  ("UGA",r"\b(?:Uganda|Bugala Study Centre)\b"),
  ("BWA",r"\b(?:Botswana|Lobatse|Gaborone)\b"),
@@ -178,7 +178,7 @@ region_buttons="".join(f'<button type="button" data-region-filter="{esc(r)}" ari
 regional=f'''<section class="regional-presence-v17" id="regional-presence" aria-labelledby="regional-title" data-regional>
 <div class="rp-intro"><div class="rp-eyebrow">REGIONAL PRESENCE / GEOGRAPHICAL REACH</div><div class="rp-intro-grid"><h2 id="regional-title">Architecture<br><span>Beyond Borders.</span></h2><div><p>Our company profile documents architectural, planning, interior design and project management experience across East and Central Africa, with selected records in other African countries.</p><p>Explore the verified geographical references in our published portfolio. Entries include historical experience, proposals, competitions and illustrations; they do not establish completed works or permanent offices.</p><div class="rp-cta"><a class="round-link" href="#regional-directory">Explore regional projects ↓</a><a class="round-link" href="projects/index.html">Discover our portfolio ↗</a></div></div></div></div>
 <div class="rp-map-wrap"><div class="rp-map-top"><span>{len(countries)} DOCUMENTED COUNTRIES</span><div class="rp-map-modes" aria-label="Geographical view"><button type="button" data-map-view="world" aria-pressed="true">World</button><button type="button" data-map-view="africa" aria-pressed="false">Africa detail</button></div></div>{render_map("world")}{render_map("africa")}<div class="rp-map-foot"><span>Made with Natural Earth · 1:110m · country-level reference points, not project coordinates</span><button type="button" data-map-reset>Reset overview ↺</button></div></div>
-<div id="regional-directory" class="rp-directory"><div class="rp-directory-head"><div><span class="rp-eyebrow">PORTFOLIO / GEOGRAPHICAL INDEX</span><h3>Explore by country.</h3></div><p>Derived from the published project directory; linked records are grouped where the source identifies the same engagement. Counts are documented reference groups, not a verified count of completed projects.</p></div><div class="rp-region-controls" aria-label="Filter regions"><button type="button" data-region-filter="" aria-pressed="true">All regions</button>{region_buttons}</div><div class="rp-country-controls" aria-label="Choose country">{buttons}</div><p class="rp-status" aria-live="polite" data-regional-status>{len(countries)} countries · {len(groups)} mapped reference groups</p><div class="rp-country-panels">{"".join(directory)}</div><p class="rp-source-note">Source: <a href="{SOURCE}">approved company profile</a> and existing public portfolio. Geographic precision is country-level; current status is not established. Unresolved records are omitted from the geographical index.</p></div></section>'''
+<div id="regional-directory" class="rp-directory"><div class="rp-directory-head"><div><span class="rp-eyebrow">PORTFOLIO / GEOGRAPHICAL INDEX</span><h3>Explore by country.</h3></div><p>Derived from the published project directory; linked records are grouped where the source identifies the same engagement. Counts are documented reference groups, not a verified count of completed projects.</p></div><div class="rp-region-controls" aria-label="Filter regions"><button type="button" data-region-filter="" aria-pressed="true">All regions</button>{region_buttons}</div><div class="rp-country-controls" aria-label="Choose country">{buttons}</div><p class="rp-status" aria-live="polite" data-regional-status>{len(countries)} countries · {len(groups)} mapped reference groups</p><div class="rp-country-panels">{"".join(directory)}</div><p class="rp-source-note">Source: approved company profile, sections 5.10–5.20, and <a href="projects/index.html">existing public portfolio</a>. Geographic precision is country-level; current status is not established. Unresolved records are omitted from the geographical index.</p></div></section>'''
 home=ROOT/"index.html";s=read(home);s.main.append(frag(regional));save(home,s)
 # Rebuild all footers with correct relative navigation, preserving existing original architectural image.
 social=json.loads(Path("regional-upgrade/social-links.json").read_text())
@@ -190,7 +190,7 @@ icons={
 }
 for p in ROOT.rglob("*.html"):
     s=read(p);foot=s.footer;assert foot
-    rel=lambda path:os.path.relpath(ROOT/path,p.parent).replace(os.sep,"/")
+    rel=lambda path:("/tectonics-international-website/"+path) if p.name=="404.html" else os.path.relpath(ROOT/path,p.parent).replace(os.sep,"/")
     existing=foot.select_one(".closing-image img")
     assert existing and existing.get("src")
     existing["loading"]="lazy";existing["decoding"]="async"

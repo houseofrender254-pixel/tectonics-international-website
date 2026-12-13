@@ -1,0 +1,47 @@
+name: Store verified university image
+on:
+  push:
+    branches: [v1-6-glass-intelligence]
+    paths: ['.github/workflows/store-university.yml']
+permissions:
+  contents: write
+jobs:
+  store:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python -m pip install --quiet beautifulsoup4 Pillow
+          python - <<'PY'
+          import runpy, json, hashlib,io
+          from pathlib import Path
+          from urllib.parse import urljoin
+          from bs4 import BeautifulSoup
+          from PIL import Image
+          m=runpy.run_path("scripts/fetch-client-logos.py")
+          raw,url=m["fetch"]("https://tectonics-international.netlify.app/project/university/",4*1024*1024)
+          s=BeautifulSoup(raw,"html.parser")
+          items=s.select(".project-collection .gallery-grid button.gallery-item")
+          assert len(items)==9
+          item=items[2]
+          assert item["data-image"]=="2" and item.select_one("strong").get_text(strip=True)=="Campus architecture"
+          im=item.select_one("img")
+          image_url=urljoin(url,im["src"])
+          assert image_url=="https://tectonics-international.netlify.app/assets/university-4.webp"
+          blob,actual=m["fetch"](image_url,40*1024*1024)
+          with Image.open(io.BytesIO(blob)) as p:
+              w,h=p.size
+              assert p.format=="WEBP"
+              p.verify()
+          out=Path("assets/architecture-motion");out.mkdir(parents=True,exist_ok=True)
+          (out/"university-4.webp").write_bytes(blob)
+          record={"reference_page":url,"position":3,"total":9,"title":"Campus architecture","alt":im["alt"],"source_url":actual,"width":w,"height":h,"bytes":len(blob),"sha256":hashlib.sha256(blob).hexdigest(),"sequence":[x.select_one("img")["src"] for x in items]}
+          (out/"source-manifest.json").write_text(json.dumps(record,indent=2))
+          print(json.dumps(record,indent=2))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/architecture-motion
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Preserve exact gallery image 3 of 9 and original sequence evidence'
+          git push origin HEAD:v1-6-glass-intelligence

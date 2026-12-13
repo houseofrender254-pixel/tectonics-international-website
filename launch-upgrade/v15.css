@@ -1,0 +1,38 @@
+
+/* V1.5 cinematic refinement. No change to image source, grid, or sticky chapter layout. */
+@media (min-width:761px) and (prefers-reduced-motion:no-preference){
+  .v15-motion:not(.reduced-motion) .route-hero.with-image .route-image img,
+  .v15-motion:not(.reduced-motion) .closing .closing-image img{transform:translate3d(0,var(--v15-image-y,0px),0) scale(var(--v15-scale,1.045));transition:none}
+  .v15-motion:not(.reduced-motion) .route-hero .route-copy h1,
+  .v15-motion:not(.reduced-motion) .closing .closing-brand{translate:0 var(--v15-type-y,0px)}
+  .v15-motion:not(.reduced-motion) .route-hero .route-copy p,
+  .v15-motion:not(.reduced-motion) .closing .closing-intro{translate:0 var(--v15-copy-y,0px)}
+  .v15-motion:not(.reduced-motion) .route-hero.with-image .route-image{clip-path:inset(var(--v15-mask,0%) 0 0 0)}
+  .v15-motion:not(.reduced-motion) .cu-image-wrap img{transform:translate3d(0,var(--v15-client-y,0px),0) scale(var(--v15-client-scale,1));transition:none}
+}
+@media (prefers-reduced-motion:no-preference){
+ .v15-motion:not(.reduced-motion) .v15-entry{animation:v15-editorial-entry .62s var(--ease) both}
+ .v15-motion:not(.reduced-motion) .v15-entry.v15-stagger{animation-delay:80ms}
+ @keyframes v15-editorial-entry{from{translate:0 11px;opacity:.78}to{translate:0 0;opacity:1}}
+ .v15-motion:not(.reduced-motion) .work-card .card-media img{transition:transform 420ms var(--ease)}
+ @media(hover:hover) and (pointer:fine){.v15-motion:not(.reduced-motion) .work-card:hover .card-media img{transform:scale(1.025)}}
+}
+/* Native, optional same-origin page transitions; navigation is never intercepted. */
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ ::view-transition-old(root){animation:140ms ease both v15-page-out}
+ ::view-transition-new(root){animation:240ms ease both v15-page-in}
+ @keyframes v15-page-out{to{opacity:.88}}
+ @keyframes v15-page-in{from{opacity:.92}to{opacity:1}}
+}
+.reduced-motion .route-copy h1,.reduced-motion .route-copy p,.reduced-motion .closing-brand,.reduced-motion .closing-intro,.reduced-motion .v15-entry{translate:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){.route-copy h1,.route-copy p,.closing-brand,.closing-intro,.v15-entry{translate:none!important;animation:none!important}}
+/* Corporate contact: explicit draft review and delivery choices. */
+.enquiry-draft-v15{background:var(--paper);padding:clamp(16px,2.5vw,30px);border:1px solid #17191430;margin-top:8px;display:grid;gap:13px;min-width:0}
+.enquiry-draft-v15[hidden],.enquiry-draft-v15 [hidden]{display:none!important}
+.enquiry-draft-v15 h3{font-size:clamp(24px,3vw,38px);letter-spacing:-.045em;line-height:1.1;margin:0}
+.enquiry-draft-v15 textarea{resize:vertical;min-height:175px;line-height:1.5;font:inherit;font-size:14px}
+.enquiry-draft-actions{display:flex;flex-wrap:wrap;align-items:start;gap:8px}
+.enquiry-draft-actions .round-link{font-size:13px;cursor:pointer;text-align:left}
+.enquiry-draft-v15 [data-draft-status]{font-size:13px;line-height:1.45;margin:0}
+@media(max-width:480px){.enquiry-draft-actions{display:grid;grid-template-columns:1fr}.enquiry-draft-actions .round-link{width:100%}}

@@ -1,4 +1,4 @@
-name: Validate and publish TECTONICS V1.8 to GitHub Pages
+name: Validate and publish TECTONICS V1.9 to GitHub Pages
 on:
   push:
     branches: [main, v1-8-regional-atlas]
@@ -10,6 +10,9 @@ on:
       - 'glass-upgrade/**'
       - 'regional-upgrade/**'
       - 'atlas-upgrade/**'
+      - 'editorial-upgrade/**'
+      - 'scripts/build-v19.py'
+      - 'scripts/test-v19.py'
       - 'portfolio-evidence/**'
       - 'scripts/enrich-portfolio-v18.py'
       - 'scripts/build-v18.py'
@@ -33,8 +36,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -120,11 +123,12 @@ jobs:
           python scripts/test-portfolio-sync.py
           python scripts/build-v17.py
           python scripts/build-v18.py
+          python scripts/build-v19.py
           node --check _site/motion.js
           python - <<'PY'
           import json,os
           from pathlib import Path
-          Path("_site/release.json").write_text(json.dumps({"version":"V1.8","commit":os.environ["GITHUB_SHA"]}))
+          Path("_site/release.json").write_text(json.dumps({"version":"V1.9","commit":os.environ["GITHUB_SHA"]}))
           PY
       - name: Real browser acceptance tests
         run: |
@@ -134,10 +138,11 @@ jobs:
           python scripts/test-v16.py
           python scripts/test-v17.py
           python scripts/test-v18.py
+          python scripts/test-v19.py
       - name: Retain independently verifiable build
         uses: actions/upload-artifact@v4
         with:
-          name: tectonics-v1-8-verification
+          name: tectonics-v1-9-verification
           path: |
             release-verification.json
             v14-verification.json
@@ -152,6 +157,8 @@ jobs:
             v18-location-enrichment.json
             v18-verification.json
             v18-qa
+            v19-verification.json
+            v19-qa
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
@@ -182,7 +189,7 @@ jobs:
           for attempt in range(8):
               try:
                   release=json.loads(read("release.json?sha="+os.environ["GITHUB_SHA"]))
-                  assert release["commit"]==os.environ["GITHUB_SHA"] and release["version"]=="V1.8",release
+                  assert release["commit"]==os.environ["GITHUB_SHA"] and release["version"]=="V1.9",release
                   home=read("").decode()
                   gallery=read("gallery/").decode()
                   clients=read("clients/").decode()
@@ -223,6 +230,9 @@ jobs:
                   assert portfolio["locality_references"] and portfolio["locality_linked_records"]+portfolio["country_only_records"]==portfolio["eligible_records"]
                   for record in portfolio["unlocated_records"]:read(record["url"])
                   print("LIVE ATLAS VERIFIED:",portfolio["portfolio_total_records"],"portfolio records;",portfolio["eligible_records"],"mapped;",len(portfolio["unlocated_records"]),"unlocated;",len(portfolio["locality_references"]),"city reference points")
+                  assert "data-v19-fullscreen" in home and "data-v19-focus" in home
+                  assert 'id="careers"' in read("contact/").decode()
+                  assert "as identified in the company profile" not in home
                   print("LIVE VERIFIED:",base,"commit",release["commit"],"5 original photos and 4 original programme logos")
                   break
               except Exception as e:

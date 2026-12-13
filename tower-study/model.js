@@ -123,7 +123,7 @@ export function createStudy(host, options={}){
  box(finished,15.6,.32,3.1,0,3.7,9.6,stone);for(const x of [-7,7])box(finished,.29,3.55,.29,x,1.91,10.78,frame);
  for(let j=0;j<15;j++)box(finished,.10,.13,2.85,-7+j,3.93,9.6,bronze);
  const podiumY=.38+P*H;
- for(const z of [-6.7,6.7]){planter(finished,0,podiumY+.31,z,15.8,.7);for(const x of [-6.8,6.8])tree(finished,x,podiumY+.82,z,2.4)}
+ for(const z of [-7.95,7.95]){planter(finished,0,podiumY+.31,z,15.8,.55);for(const x of [-6.8,6.8])tree(finished,x,podiumY+.82,z,2.4)}
  box(roof,17.2,.30,14.2,0,top+.15,0,concrete);box(roof,16.3,.10,13.3,0,top+.35,0,paver);
  for(const z of [-6.75,6.75]){box(roof,17.0,.85,.19,0,top+.75,z,stone);planter(roof,0,top+.40,z*.83,14.8,1.1)}
  for(const x of [-8.36,8.36])box(roof,.19,.85,13.3,x,top+.75,0,stone);
@@ -156,7 +156,7 @@ export function createStudy(host, options={}){
  function setLight(v){light=v==='dusk'?'dusk':'day';const dusk=light==='dusk';canvas.dataset.lighting=light;scene.background.set(dusk?nightColor:dayColor);hemi.color.set(dusk?0x9db7d9:0xf5f4ec);hemi.intensity=dusk?.56:1.45;sun.color.set(dusk?0xffbf8d:0xffead3);sun.intensity=dusk?1.5:2.7;sun.position.set(dusk?-85:-68,dusk?40:105,dusk?65:44);warm.emissiveIntensity=dusk?2.1:.35;renderer.toneMappingExposure=dusk?1.02:1.08;request(true)}
  function rotate(a){pause();const delta=camera.position.clone().sub(controls.target);delta.applyAxisAngle(new THREE.Vector3(0,1,0),a);camera.position.copy(controls.target).add(delta);controls.update();request()}
  function zoom(f){pause();const d=camera.position.clone().sub(controls.target);camera.position.copy(controls.target).add(d.setLength(Math.max(controls.minDistance,Math.min(controls.maxDistance,d.length()*f))));controls.update();request()}
- function animate(t){raf=0;if(disposed||!playing)return;if(!visible){pause();return}const elapsed=(t-started)/1000;const phase=2*Math.PI*elapsed/20;const angle=orbitCenter+.70*(1-Math.cos(phase));const r=orbitRadius*(1-.035*(1-Math.cos(phase)));camera.position.set(controls.target.x+Math.sin(angle)*r,controls.target.y+orbitHeight*(1+.04*Math.sin(phase)),controls.target.z+Math.cos(angle)*r);camera.lookAt(controls.target);renderer.render(scene,camera);canvas.dataset.cameraAngle=angle.toFixed(4);raf=requestAnimationFrame(animate)}
+ function animate(t){raf=0;if(disposed||!playing)return;if(!visible){pause();return}if(renderer.shadowMap.needsUpdate)renderer.shadowMap.needsUpdate=true;const elapsed=(t-started)/1000;const phase=2*Math.PI*elapsed/20;const angle=orbitCenter+.70*(1-Math.cos(phase));const r=orbitRadius*(1-.035*(1-Math.cos(phase)));camera.position.set(controls.target.x+Math.sin(angle)*r,controls.target.y+orbitHeight*(1+.04*Math.sin(phase)),controls.target.z+Math.cos(angle)*r);camera.lookAt(controls.target);renderer.render(scene,camera);canvas.dataset.cameraAngle=angle.toFixed(4);raf=requestAnimationFrame(animate)}
  function play(){if(playing||disposed)return false;if(raf)cancelAnimationFrame(raf);const d=camera.position.clone().sub(controls.target);orbitCenter=Math.atan2(d.x,d.z);orbitRadius=Math.hypot(d.x,d.z);orbitHeight=d.y;started=performance.now();playing=true;canvas.dataset.playing='true';raf=requestAnimationFrame(animate);return true}
  function resize(){if(disposed)return;const w=Math.max(2,host.clientWidth),h=Math.max(2,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();request()}
  const ro=new ResizeObserver(resize);ro.observe(host);

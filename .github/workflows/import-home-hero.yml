@@ -1,0 +1,45 @@
+name: Import approved homepage hero
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-home-hero.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify the uploaded image and prepare web delivery
+        run: |
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          import urllib.request,hashlib,json,io
+          from pathlib import Path
+          from PIL import Image
+          url="https://d2ol7oe51mr4n9.cloudfront.net/user_3BemYVZHSyps2gb57WGpMyRrZRU/67a0f088-720c-4174-9732-602630a3c2f8.png"
+          expected="714ca5bf3fa1af451923adc4dc26a8e4322a081d109bb125ce94866589372c06"
+          with urllib.request.urlopen(url,timeout=60) as r:
+              data=r.read(8*1024*1024+1)
+          assert len(data)==6423445 and hashlib.sha256(data).hexdigest()==expected,"Uploaded image must match the original bytes"
+          out=Path("assets/home-hero");out.mkdir(parents=True,exist_ok=True)
+          source=out/"approved-aerial-original.png";source.write_bytes(data)
+          with Image.open(io.BytesIO(data)) as im:
+              assert im.size==(2048,1144) and im.format=="PNG"
+              assert im.getchannel("A").getextrema()==(255,255),"Unexpected transparency"
+              # Preserve source composition, color and dimensions; encode high-quality WebP only.
+              dest=out/"approved-aerial-2048.webp"
+              params={"quality":95,"method":6}
+              if im.info.get("icc_profile"):params["icc_profile"]=im.info["icc_profile"]
+              im.convert("RGB").save(dest,"WEBP",**params)
+          record={"source_filename":"rendair-upscale-and-enhance-13-12-2026-b961f523.png","original_sha256":expected,"original_bytes":len(data),"dimensions":[2048,1144],"web_asset":dest.name,"web_sha256":hashlib.sha256(dest.read_bytes()).hexdigest(),"web_bytes":dest.stat().st_size,"encoding":"WebP quality 95; no resizing, retouching or crop"}
+          (out/"source.json").write_text(json.dumps(record,indent=2))
+          print(json.dumps(record,indent=2))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/home-hero
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Store exact approved homepage aerial and optimized web image'
+          git pull --rebase origin main
+          git push origin HEAD:main

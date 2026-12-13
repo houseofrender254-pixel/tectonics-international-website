@@ -1,11 +1,14 @@
-name: Validate and publish TECTONICS V1.4 to GitHub Pages
+name: Validate and publish TECTONICS V1.5 to GitHub Pages
 on:
   push:
-    branches: [main, v1-4-gallery-refinement]
+    branches: [main, v1-5-launch-refinement]
     paths:
       - 'tectonics-v1-2-site.zip'
       - 'client-upgrade/**'
       - 'gallery-upgrade/**'
+      - 'launch-upgrade/**'
+      - 'scripts/build-v15.py'
+      - 'scripts/test-v15.py'
       - 'assets/company-gallery/**'
       - 'scripts/build-v14.py'
       - 'scripts/test-v14.py'
@@ -95,24 +98,28 @@ jobs:
         run: |
           python -m pip install --quiet beautifulsoup4 Pillow playwright
           python scripts/build-v14.py
+          python scripts/build-v15.py
           node --check _site/motion.js
           python - <<'PY'
           import json,os
           from pathlib import Path
-          Path("_site/release.json").write_text(json.dumps({"version":"V1.4","commit":os.environ["GITHUB_SHA"]}))
+          Path("_site/release.json").write_text(json.dumps({"version":"V1.5","commit":os.environ["GITHUB_SHA"]}))
           PY
       - name: Real browser acceptance tests
         run: |
           python -m playwright install --with-deps chromium firefox webkit
           python scripts/test-v14.py
+          python scripts/test-v15.py
       - name: Retain independently verifiable build
         uses: actions/upload-artifact@v4
         with:
-          name: tectonics-v1-4-verification
+          name: tectonics-v1-5-verification
           path: |
             release-verification.json
             v14-verification.json
             v14-qa
+            v15-launch-verification.json
+            v15-qa
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
@@ -143,7 +150,7 @@ jobs:
           for attempt in range(8):
               try:
                   release=json.loads(read("release.json?sha="+os.environ["GITHUB_SHA"]))
-                  assert release["commit"]==os.environ["GITHUB_SHA"] and release["version"]=="V1.4",release
+                  assert release["commit"]==os.environ["GITHUB_SHA"] and release["version"]=="V1.5",release
                   home=read("").decode()
                   gallery=read("gallery/").decode()
                   clients=read("clients/").decode()
@@ -157,6 +164,13 @@ jobs:
                   for filename,item in logos["logos"].items():
                       assert hashlib.sha256(read("assets/brand/reference-clients/"+filename)).hexdigest()==item["sha256"]
                   assert "Architectural archive" in read("gallery/architectural-archive/").decode()
+                  contact=read("contact/").decode()
+                  assert "enquiry-draft-v15" in contact and "Prepare enquiry draft" in contact
+                  assert "index, follow, max-image-preview:large" in home
+                  import xml.etree.ElementTree as ET
+                  entries=list(ET.fromstring(read("sitemap.xml")).iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc"))
+                  assert len(entries)==16 and all(e.text.startswith(base) for e in entries)
+                  assert "noindex" in read("gallery/architectural-archive/").decode()
                   print("LIVE VERIFIED:",base,"commit",release["commit"],"5 original photos and 4 original programme logos")
                   break
               except Exception as e:

@@ -23,6 +23,5 @@
  async function toggle(){if(document.fullscreenElement===viewer){await document.exitFullscreen();return}if(viewer.classList.contains('v20-expanded')){viewer.classList.remove('v20-expanded');expanded();return}try{if(viewer.requestFullscreen){await viewer.requestFullscreen();expanded();return}}catch{}viewer.classList.add('v20-expanded');expanded()}
  expand.addEventListener('click',toggle);document.addEventListener('fullscreenchange',expanded);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&viewer.classList.contains('v20-expanded')){viewer.classList.remove('v20-expanded');expanded();expand.focus()}});
  setStage(0);
- // Desktop loads once when the user reaches the study. Mobile and low-motion/data-saving visitors opt in.
- if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.documentElement.classList.contains('reduced-motion')&&!navigator.connection?.saveData&&matchMedia('(min-width: 1000px) and (pointer: fine)').matches){const ob=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){ob.disconnect();init()}},{threshold:.35});ob.observe(lab.querySelector('[data-study-viewport]'))}
+ // Live WebGL is explicitly activated so the page never traps ordinary scrolling or loads heavy assets before the visitor chooses it.
 })();

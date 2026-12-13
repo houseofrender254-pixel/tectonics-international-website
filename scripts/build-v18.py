@@ -126,6 +126,7 @@ for country in data["countries"]:
                 locality_record_ids.add(record["id"])
             record["locality_references"]=refs
             if source_record["experience_source"]:record["experience_source"]=source_record["experience_source"]
+        g["display"]=next(r for r in g["records"] if r["id"]==g["display"]["id"])
         group_localities[(code,g["id"])]=sorted(keys)
 for key,value in clusters.items():
     value["groups"]=sorted(value["groups"]);value["records"]=sorted(value["records"])

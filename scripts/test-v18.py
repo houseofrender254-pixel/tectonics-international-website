@@ -76,14 +76,14 @@ with sync_playwright() as p:
             area.locator(".rp-map-top").scroll_into_view_if_needed()
             page.screenshot(path=str(shots/f"atlas-city-{w}.png"),animations="disabled")
         area.locator("[data-atlas-clear]").click()
-        area.locator("[data-atlas-search]").fill("Hospital Hill")
+        area.locator("input[data-atlas-search]").fill("Hospital Hill")
         assert area.locator(".rp-record:visible").count()==1
         assert "Hospital Hill" in area.locator(".rp-record:visible").inner_text()
         area.locator("[data-atlas-clear]").click()
         area.locator("[data-atlas-precision]").select_option("unlocated")
         assert area.locator(".rp-country:visible").count()==0
         assert area.locator("[data-atlas-unlocated]:visible").count()==len(unmapped)
-        area.locator("[data-atlas-search]").fill("Kenya Revenue Authority")
+        area.locator("input[data-atlas-search]").fill("Kenya Revenue Authority")
         assert area.locator("[data-atlas-unlocated]:visible").count()==1
         area.locator("[data-atlas-clear]").click()
         assert area.locator(".rp-country:visible").count()==len(data["countries"])

@@ -1,4 +1,4 @@
-name: Validate and publish TECTONICS V2.1 to GitHub Pages
+name: Validate and publish TECTONICS V2.2 to GitHub Pages
 on:
   push:
     branches: [main, v1-8-regional-atlas]
@@ -13,6 +13,9 @@ on:
       - 'editorial-upgrade/**'
       - 'material-study/**'
       - 'refinement-v21/**'
+      - 'tower-study/**'
+      - 'scripts/build-v22.py'
+      - 'scripts/test-v22.py'
       - 'assets/service-projects/**'
       - 'scripts/build-v21.py'
       - 'scripts/test-v21.py'
@@ -134,17 +137,19 @@ jobs:
           python scripts/build-v19.py
           python scripts/build-v20.py
           python scripts/build-v21.py
+          python scripts/build-v22.py
           node --input-type=module --check < _site/assets/design-study/model.js
           node --check _site/motion.js
           python - <<'PY'
           import json,os
           from pathlib import Path
-          Path("_site/release.json").write_text(json.dumps({"version":"V2.1","commit":os.environ["GITHUB_SHA"]}))
+          Path("_site/release.json").write_text(json.dumps({"version":"V2.2","commit":os.environ["GITHUB_SHA"]}))
           PY
       - name: Real browser acceptance tests
         run: |
           python -m playwright install --with-deps chromium firefox webkit
           python scripts/render-v20.py
+          python scripts/test-v22.py
           python scripts/test-v14.py
           python scripts/test-v15.py
           python scripts/test-v16.py
@@ -154,9 +159,10 @@ jobs:
           python scripts/test-v20.py
           python scripts/test-v21.py
       - name: Retain independently verifiable build
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tectonics-v2-1-verification
+          name: tectonics-v2-2-verification
           path: |
             release-verification.json
             v14-verification.json
@@ -177,6 +183,7 @@ jobs:
             v20-qa
             v21-verification.json
             v21-qa
+            v22-qa
             _site/assets/design-study/stage-*.webp
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -208,7 +215,7 @@ jobs:
           for attempt in range(8):
               try:
                   release=json.loads(read("release.json?sha="+os.environ["GITHUB_SHA"]))
-                  assert release["commit"]==os.environ["GITHUB_SHA"] and release["version"]=="V2.1",release
+                  assert release["commit"]==os.environ["GITHUB_SHA"] and release["version"]=="V2.2",release
                   home=read("").decode()
                   gallery=read("gallery/").decode()
                   clients=read("clients/").decode()
@@ -268,6 +275,8 @@ jobs:
                       for image in group["images"]:
                           assert hashlib.sha256(read("assets/service-projects/"+image["file"])).hexdigest()==image["sha256"]
                   print("LIVE V2.1 VERIFIED: solid atlas, innovation showcase, exact service project imagery, client directory")
+                  assert "tower-v22" in home and "data-tower-cinema" in home and "16-level" in study["model"]
+                  print("LIVE V2.2 VERIFIED: high-rise material study and cinematic camera controls")
                   print("LIVE VERIFIED:",base,"commit",release["commit"],"5 original photos and 4 original programme logos")
                   break
               except Exception as e:

@@ -1,0 +1,144 @@
+{
+  "university": {
+    "title": "Johana Ngeno University.",
+    "source_page": "https://tectonics-international.netlify.app/project/university/",
+    "images": [
+      {
+        "file": "university-01.webp",
+        "position": 1,
+        "label": "Material & rhythm",
+        "alt": "Johana Ngeno University — Material & rhythm visualization",
+        "width": 1536,
+        "height": 1024,
+        "source_url": "https://tectonics-international.netlify.app/assets/university-3.webp",
+        "sha256": "abfd4d94e28bf35908a3f967103e4b320b632830267eaf047f44d0c0b6dad5c4"
+      },
+      {
+        "file": "university-02.webp",
+        "position": 2,
+        "label": "Curved façade",
+        "alt": "Johana Ngeno University — Curved façade visualization",
+        "width": 1448,
+        "height": 1086,
+        "source_url": "https://tectonics-international.netlify.app/assets/university-12.webp",
+        "sha256": "6c4c03c83ce5afafa56137504e09a745673682dc784b9ea1ca7870089bc8fb54"
+      },
+      {
+        "file": "university-03.webp",
+        "position": 3,
+        "label": "Campus architecture",
+        "alt": "Johana Ngeno University — Campus architecture visualization",
+        "width": 1536,
+        "height": 1024,
+        "source_url": "https://tectonics-international.netlify.app/assets/university-4.webp",
+        "sha256": "f215a53f725d31958ad459a979434966285402048cb6b1db4b27311133fff76e"
+      },
+      {
+        "file": "university-04.webp",
+        "position": 4,
+        "label": "Arrival elevation",
+        "alt": "Johana Ngeno University — Arrival elevation visualization",
+        "width": 1536,
+        "height": 1024,
+        "source_url": "https://tectonics-international.netlify.app/assets/university-5.webp",
+        "sha256": "fa41acac88f88b7b44e06c894f8598f2d300b3b514317fb332d006c05375e3a7"
+      },
+      {
+        "file": "university-05.webp",
+        "position": 5,
+        "label": "Campus approach",
+        "alt": "Johana Ngeno University — Campus approach visualization",
+        "width": 1448,
+        "height": 1086,
+        "source_url": "https://tectonics-international.netlify.app/assets/university-8.webp",
+        "sha256": "e6647f97fac8fdab3e914213049ce4149b1af682da56576615b66410f06fe841"
+      },
+      {
+        "file": "university-06.webp",
+        "position": 6,
+        "label": "Site frontage",
+        "alt": "Johana Ngeno University — Site frontage visualization",
+        "width": 1815,
+        "height": 867,
+        "source_url": "https://tectonics-international.netlify.app/assets/university-9.webp",
+        "sha256": "afa655eaa198c67927d0f180acfdcf0ad8f65007de5ef11b1243bafc4042cdda"
+      },
+      {
+        "file": "university-07.webp",
+        "position": 7,
+        "label": "Entrance detail",
+        "alt": "Johana Ngeno University — Entrance detail visualization",
+        "width": 1448,
+        "height": 1086,
+        "source_url": "https://tectonics-international.netlify.app/assets/university-20.webp",
+        "sha256": "1956e873e6a2c3ba6a9d8fae5eadf2018085904cdce76c844a070e25c4ed0e10"
+      },
+      {
+        "file": "university-08.webp",
+        "position": 8,
+        "label": "Masterplan overview",
+        "alt": "Johana Ngeno University — Masterplan overview visualization",
+        "width": 1607,
+        "height": 979,
+        "source_url": "https://tectonics-international.netlify.app/assets/university-ETE5.webp",
+        "sha256": "8e9449ad5056368636db3536f9b69d5cd1cc8ae6ee1a5910ab43c7af77e39a96"
+      },
+      {
+        "file": "university-09.webp",
+        "position": 9,
+        "label": "Architecture in context",
+        "alt": "Johana Ngeno University — Architecture in context visualization",
+        "width": 1536,
+        "height": 1024,
+        "source_url": "https://tectonics-international.netlify.app/assets/university-2.webp",
+        "sha256": "48d5a7f09ea1f36df4df46f297a971ce852171aaed51c2412dbc8e6b1f900a42"
+      }
+    ]
+  },
+  "emurua": {
+    "title": "Emurrua Dikir.",
+    "source_page": "https://tectonics-international.netlify.app/project/housing/",
+    "images": [
+      {
+        "file": "emurua-01.webp",
+        "position": 1,
+        "label": "Landscape & circulation",
+        "alt": "Emurrua Dikir — Landscape & circulation visualization",
+        "width": 1672,
+        "height": 941,
+        "source_url": "https://tectonics-international.netlify.app/assets/housing-e5.webp",
+        "sha256": "2d81cd954220213c11cebd54b67c4269bbb4f4bc3a02f882a5f21da978e1ace2"
+      },
+      {
+        "file": "emurua-02.webp",
+        "position": 2,
+        "label": "Residential frontage",
+        "alt": "Emurrua Dikir — Residential frontage visualization",
+        "width": 1692,
+        "height": 929,
+        "source_url": "https://tectonics-international.netlify.app/assets/housing-e1.webp",
+        "sha256": "9e4d56dace2d9d414878e8f0842ef723482a9d554f6b26114bcc0b3feaa1b816"
+      },
+      {
+        "file": "emurua-03.webp",
+        "position": 3,
+        "label": "Street perspective",
+        "alt": "Emurrua Dikir — Street perspective visualization",
+        "width": 1672,
+        "height": 941,
+        "source_url": "https://tectonics-international.netlify.app/assets/housing-e2.webp",
+        "sha256": "dd9d1943236790bbf7486e47b6252831478dc480e758bb85210facd291ce9aa5"
+      },
+      {
+        "file": "emurua-04.webp",
+        "position": 4,
+        "label": "Development overview",
+        "alt": "Emurrua Dikir — Development overview visualization",
+        "width": 1672,
+        "height": 941,
+        "source_url": "https://tectonics-international.netlify.app/assets/housing-e3.webp",
+        "sha256": "b20be9a9e4a99f97977852142b2a11415af0d5fbf1e2616d066220bf34da1eb3"
+      }
+    ]
+  }
+}

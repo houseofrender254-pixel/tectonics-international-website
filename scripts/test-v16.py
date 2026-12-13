@@ -47,7 +47,7 @@ with sync_playwright() as p:
             expect(lab.locator("[data-design-counter]")).to_have_text(f"0{n+1} / 04")
             expect(lab.locator(f'[data-design-step="{n}"]')).to_have_attribute("aria-pressed","true")
         expect(lab.locator("[data-stage-real]")).to_be_visible()
-        assert lab.locator("[data-stage-real] img").evaluate("(i)=>i.decode().then(()=>i.naturalWidth>0)")
+        page.wait_for_function("()=>{const i=document.querySelector('[data-stage-real] img');return i.complete&&i.naturalWidth>0&&getComputedStyle(i).display!=='none'}")
         lab.locator("[data-design-range]").fill("1")
         expect(lab.locator("[data-design-counter]")).to_have_text("02 / 04")
         lab.locator('[data-design-step="1"]').focus()

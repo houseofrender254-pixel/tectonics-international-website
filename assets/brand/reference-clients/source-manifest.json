@@ -1,0 +1,37 @@
+{
+  "reference_page": "https://tectonics-international.netlify.app/clients/",
+  "logos": {
+    "client-boma.png": {
+      "label": "Boma Yangu",
+      "source_url": "https://tectonics-international.netlify.app/assets/client-boma.png",
+      "sha256": "037e3f7565397424b28a5abf0a6f1551fa4abb4945beeeff8e221a2aa14aa006",
+      "width": 1640,
+      "height": 959,
+      "bytes": 861450
+    },
+    "client-ministry.png": {
+      "label": "Housing & Urban Development",
+      "source_url": "https://tectonics-international.netlify.app/assets/client-ministry.png",
+      "sha256": "33cb219c8efc3792846ed3a79e62b9d8e82f4dd29bd0f0a072eb1afcaf411d2f",
+      "width": 2170,
+      "height": 725,
+      "bytes": 849862
+    },
+    "client-ahb.png": {
+      "label": "Affordable Housing Board",
+      "source_url": "https://tectonics-international.netlify.app/assets/client-ahb.png",
+      "sha256": "d11b1e9f523a58894188ce50a6546c648331e50b41c9cf8a714abfac2b400610",
+      "width": 1448,
+      "height": 1086,
+      "bytes": 811878
+    },
+    "client-government.png": {
+      "label": "Government of Kenya",
+      "source_url": "https://tectonics-international.netlify.app/assets/client-government.png",
+      "sha256": "bea0756dc8d1c209495056f8b3f4941eca411450be4fefd1765b79d3cc3605c4",
+      "width": 1322,
+      "height": 1190,
+      "bytes": 1578169
+    }
+  }
+}

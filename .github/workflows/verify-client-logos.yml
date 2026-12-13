@@ -1,0 +1,23 @@
+name: Verify exact reference client logos
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/verify-client-logos.yml'
+      - 'scripts/fetch-client-logos.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python scripts/fetch-client-logos.py reference-client-logos
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-reference-client-logos
+          path: reference-client-logos
+          if-no-files-found: error

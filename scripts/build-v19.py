@@ -16,6 +16,15 @@ changes=Counter()
 # A compact, consistent corporate editorial voice. Technical provenance is retained
 # in manifests, data attributes and source links, not repeated in every public caption.
 exact={
+"Five unique photographs from the company gallery. All original captions and source imagery have been preserved.":"A closer look at our people, design discussions and work on site.",
+"Programme identities are presented for reference; their inclusion does not establish current appointments or endorsements.":"Public-sector programmes and institutions shaping the built environment.",
+"Portfolio image: Apartments — Kigali, Rwanda. Company profile, p. 75. Illustrative of the practice; not attributed to the organisations below.":"Apartments — Kigali, Rwanda.",
+"Working within the programmes and institutions shaping Kenya’s built environment.":"Architecture in the service of institutions, communities and the built environment.",
+"COMPANY PROFILE / HISTORICAL REFERENCES":"SELECTED CLIENT REFERENCES",
+"DESIGN STUDY / CONCEPTUAL DEMONSTRATION":"CONCEPTUAL DESIGN STUDY",
+"Explore architectural visualizations and the selected experience index in our project portfolio.":"Explore our architectural visualizations and selected works.",
+"Discover the client identities ↓":"Explore our clients ↓",
+
 "Selected previous works from the company profile. Entries may include proposals, competition submissions and earlier professional experience; a listing or illustration does not establish completion, appointment scope or current status.":"Selected works, design proposals and competition entries from our architectural practice.",
 "Architectural illustration or photograph reproduced with the company profile’s original caption.":"",
 "No image has been independently matched to this record in the available source archive.":"",
@@ -119,9 +128,9 @@ for path in pages:
     if path.parent.parent.name=="projects":
         for e in list(s.select("main .notice")):
             t=clean(e.get_text(" ",strip=True))
-            if "Selected previous works" in t or "No image has been" in t:e.decompose();changes["project boilerplate"]+=1
+            if "Selected previous works" in t or "No image has been" in t or t==exact["Selected previous works from the company profile. Entries may include proposals, competition submissions and earlier professional experience; a listing or illustration does not establish completion, appointment scope or current status."]:e.decompose();changes["project boilerplate"]+=1
         for e in list(s.select("main .route-copy p")):
-            if clean(e.get_text(" ",strip=True))=="":e.decompose()
+            if clean(e.get_text(" ",strip=True)) in ("",clean(s.main.h1.get_text(" ",strip=True))):e.decompose();changes["repeated project heading"]+=1
     # Careers is a genuine link to an enquiries section, not an invented vacancy.
     foot=s.select_one(".v17-footer-columns")
     if foot:
@@ -155,6 +164,12 @@ for e in area.select(".rp-record details summary"):
     e.string=e.get_text(" ",strip=True).replace("source record","related entry")
 area.select_one(".atlas-unlocated h3").string="Additional works."
 area.select_one(".atlas-unlocated>header span").string=area.select_one(".atlas-unlocated>header span").get_text(" ",strip=True).replace("source records","portfolio entries")
+for e in area.select(".rp-record,.atlas-unpinned-record"):
+    heading=e.select_one("h4")
+    p=e.select_one("div>p")
+    if heading and p and clean(heading.get_text(" ",strip=True)).rstrip(" ↗")==clean(p.get_text(" ",strip=True)):p.decompose();changes["repeated portfolio description"]+=1
+    details=e.select_one("details")
+    if details and len(details.select("li a"))==1 and heading and heading.a and details.select_one("li a")["href"]==heading.a["href"]:details.decompose();changes["redundant project link"]+=1
 area.select_one(".atlas-locality-controls p").string="Markers indicate named cities rather than individual building sites."
 area.select_one(".rp-map-foot>span").string="Natural Earth · Country and city reference locations"
 area.select_one(".rp-directory-head p").string="Find projects by country, city, institution or sector. Explore our experience across the built environment."
@@ -174,6 +189,8 @@ save(home,s)
 with (ROOT/"styles.css").open("a",encoding="utf-8") as f:f.write("\n"+Path("editorial-upgrade/v19.css").read_text())
 # Add camera controls inside the existing V1.8 controller, not a second competing map.
 motion=ROOT/"motion.js";code=motion.read_text()
+# Retain honest conceptual labels while removing internal development commentary.
+code=code.replace("Identify context, function and form. This schematic illustrates the design process without claiming an actual project model.","Explore context, function and form through a conceptual architectural study.").replace("Explore massing, spatial relationships and a conceptual grid. The diagram demonstrates the role of digital drafting; it is not a survey or a parametric model of the university.","Explore massing, spatial relationships and the geometry of a conceptual design.").replace("Explore a conceptual digital facade and spatial envelope derived from the same schematic massing. It illustrates digital design, not a proprietary technology or actual project BIM model.","Develop the facade and spatial envelope through digital design.").replace("Separate conceptual coordination layers to illustrate the relationship between design information and building systems. This is not structural analysis or a construction drawing.","Explore coordination layers and the relationship between architectural design and building systems.").replace("View the original Johana Ngeno University campus visualization from the approved project gallery. The image is independent of the preceding conceptual diagram.","Explore the campus architecture of Johana Ngeno University in a separate project visualization.")
 old=Path("atlas-upgrade/v18.js").read_text()
 assert code.endswith("\n"+old)
 new=old.replace("const title=root.querySelector", "const title=root.querySelector",1)

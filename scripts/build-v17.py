@@ -1,14 +1,14 @@
 """Build the regional experience and footer from the existing published project index.
 No separate project database. Geography is a versioned public-domain cartographic asset.
 """
-import json,re,hashlib,os,math
+import json,re,hashlib,os,math,sys,datetime
 from pathlib import Path
 from collections import defaultdict
 from html import escape as E
 from urllib.parse import urlsplit,unquote
 from bs4 import BeautifulSoup
 from shapely.geometry import shape
-ROOT=Path("_site").resolve()
+ROOT=Path(sys.argv[1] if len(sys.argv)>1 else "_site").resolve()
 SOURCE="https://drive.google.com/file/d/1FF3ACQ1LqsIeZ3kW1gMcqkDOxyrUg6Uk/view"
 GEO=Path("geography/natural-earth-110m-v5.1.1.geojson")
 GM=json.loads(Path("geography/source.json").read_text())
@@ -28,7 +28,7 @@ rules=[
  ("UGA",r"\b(?:Uganda|Bugala Study Centre)\b"),
  ("BWA",r"\b(?:Botswana|Lobatse|Gaborone)\b"),
  ("EGY",r"\b(?:Egypt|Cairo)\b"),
- ("KEN",r"\b(?:Nairobi|Eldoret|Nakuru|Kitui|Embu|Kisumu|Machakos|Kiambu|Naivasha|Bomet|Mwingi|Juja|Kitale|Litein|Vipingo|Kasarani|Njoro|Kikuyu|Karen|Yatta|Tseikuru|Matanyani|Kautha|Kirinyaga|Nyali|Kenyatta University|University of Nairobi|Egerton University|Maseno University|Kenyatta National Hospital|Central Bank of Kenya|Kenya Ports Authority|Kenya Revenue Authority|P[yY]rethrum Board of Kenya|Kenya Pipeline Company|Kenya Commercial Bank|Jomo Kenyatta International Airport|Kenya Tourists Development Authority)\b")
+ ("KEN",r"\b(?:Nairobi|Eldoret|Nakuru|Kitui|Embu|Kisumu|Machakos|Kiambu|Naivasha|Bomet|Mwingi|Juja|Kitale|Litein|Vipingo|Kasarani|Njoro|Kikuyu|Karen|Yatta|Tseikuru|Matanyani|Kautha|Kirinyaga|Nyali|Kenyatta University|University of Nairobi|Egerton University|Maseno University|Kenyatta National Hospital|Central Bank of Kenya|Jomo Kenyatta International Airport|Kenya Tourists Development Authority)\b")
 ]
 # Alias grouping is a portfolio record identity correction, not a map content database.
 # Conservatively group only explicitly matching institution/project records, retain links.
@@ -107,6 +107,9 @@ def extract_portfolio():
     for r in records:grouped[(r["country"],r["group"])].append(r)
     for key,items in grouped.items():
         assert all(i["country"]==key[0] for i in items)
+    identities=defaultdict(set)
+    for row in records:identities[row["group"]].add(row["country"])
+    assert all(len(v)==1 for v in identities.values()), "Conflicting geographic aliases"
     # Never infer completion or total historic work from this conservative subset.
     save(index,s)
     return records,grouped,omitted
@@ -205,7 +208,7 @@ for p in ROOT.rglob("*.html"):
             return f'<a href="{esc(url)}" aria-label="{name}" rel="noopener noreferrer">{icon}</a>'
         return f'<span role="img" aria-label="{name} — official link not yet configured" title="{name}: official link pending">{icon}</span>'
     social_html="".join(social_item(n) for n in icons)
-    markup=f'''<div class="v17-footer-glass"><div class="v17-footer-lead"><div><div class="eyebrow light">THE NEXT CHAPTER / TECTONICS INTERNATIONAL</div><p class="closing-intro">Designing Today.<br>Shaping Tomorrow.</p><p>Architecture, planning, interior design and project management.</p></div><a class="round-link" href="{rel("contact/index.html")}">Start a conversation ↗</a></div><div class="v17-footer-columns"><div class="v17-footer-identity"><img src="{rel("assets/brand/tectonics-international-display.png")}" alt="Official Tectonics International logo" loading="lazy"><p>Practical. Durable. Beautiful.</p><p>Karen Road, Karen<br>Nairobi, Kenya</p><a href="mailto:info@tectonics.co.ke">info@tectonics.co.ke</a><a href="tel:+254708085733">+254 708 085 733</a></div><div><h3>Explore</h3>{links([("Home","index.html"),("About us","practice/index.html"),("Design philosophy","index.html#chapter-03"),("Our approach","practice/index.html"),("Innovation & technology","index.html#chapter-06")])}</div><div><h3>Portfolio</h3>{links([("Selected works","index.html#chapter-05"),("Projects","projects/index.html"),("Architectural sectors","sectors/index.html"),("Regional presence","index.html#regional-presence"),("Company gallery","gallery/index.html")])}</div><div><h3>Company</h3>{links([("Leadership","practice/index.html#v16-executive-name"),("Professional memberships","practice/index.html#v16-executive-name"),("Services","services/index.html"),("Clients","clients/index.html"),("Contact / project enquiries","contact/index.html")])}<div class="v17-social" aria-label="Social platforms — official links pending">{social_html}</div><small>Official social links pending.</small></div></div><div class="v17-footer-legal"><span>© <span data-copyright-year>2026</span> Tectonics International.</span><a href="{rel("privacy/index.html")}">Privacy information</a><a class="toplink" href="#top">Back to top ↑</a></div><div class="closing-brand" aria-label="TECTONICS INTERNATIONAL"><span>TECTONICS</span><span>INTERNATIONAL</span></div><small class="v17-footer-credit">{esc(credit)}</small></div>'''
+    markup=f'''<div class="v17-footer-glass"><div class="v17-footer-lead"><div><div class="eyebrow light">THE NEXT CHAPTER / TECTONICS INTERNATIONAL</div><p class="closing-intro">Designing Today.<br>Shaping Tomorrow.</p><p>Architecture, planning, interior design and project management.</p></div><a class="round-link" href="{rel("contact/index.html")}">Start a conversation ↗</a></div><div class="v17-footer-columns"><div class="v17-footer-identity"><img src="{rel("assets/brand/tectonics-international-display.png")}" alt="Official Tectonics International logo" loading="lazy"><p>Practical. Durable. Beautiful.</p><p>Karen Road, Karen<br>Nairobi, Kenya</p><a href="mailto:info@tectonics.co.ke">info@tectonics.co.ke</a><a href="tel:+254708085733">+254 708 085 733</a></div><div><h3>Explore</h3>{links([("Home","index.html"),("About us","practice/index.html"),("Design philosophy","index.html#chapter-03"),("Our approach","practice/index.html"),("Innovation & technology","index.html#chapter-06")])}</div><div><h3>Portfolio</h3>{links([("Selected works","index.html#chapter-05"),("Projects","projects/index.html"),("Architectural sectors","sectors/index.html"),("Regional presence","index.html#regional-presence"),("Company gallery","gallery/index.html")])}</div><div><h3>Company</h3>{links([("Leadership","practice/index.html#v16-executive-name"),("Professional memberships","practice/index.html#v16-executive-name"),("Services","services/index.html"),("Clients","clients/index.html"),("Contact / project enquiries","contact/index.html")])}<div class="v17-social" aria-label="Social platforms — official links pending">{social_html}</div><small>Official social links pending.</small></div></div><div class="v17-footer-legal"><span>© <span data-copyright-year>{datetime.date.today().year}</span> Tectonics International.</span><a href="{rel("privacy/index.html")}">Privacy information</a><a class="toplink" href="#top">Back to top ↑</a></div><div class="closing-brand" aria-label="TECTONICS INTERNATIONAL"><span>TECTONICS</span><span>INTERNATIONAL</span></div><small class="v17-footer-credit">{esc(credit)}</small></div>'''
     content.clear();content.append(frag(markup))
     save(p,s)
 # Preserve V1.6 image-stage visibility and trigger decoding reliably across browsers.
@@ -235,5 +238,5 @@ assert not missing,missing[:20]
 data={"source":"Published projects/index.html and linked project pages","verification_source":SOURCE,"geographic_precision":"country; representative point is not a project coordinate","countries":countries,"eligible_records":len(records),"mapped_reference_groups":len(groups),"omitted_records":omitted,"boundary_source":GM}
 (ROOT/"regional-portfolio.json").write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8")
 report={"version":"V1.7","pages":len(list(ROOT.rglob("*.html"))),"references_checked":count,"missing":len(missing),"country_counts":{c["name"]:c["count"] for c in countries},"mapped_records":len(records),"mapped_reference_groups":len(groups),"unresolved_records":len(omitted),"social_links_active":sum(bool(x) for x in social.values()),"boundary_source":GM}
-Path("v17-verification.json").write_text(json.dumps(report,indent=2))
+Path(sys.argv[2] if len(sys.argv)>2 else "v17-verification.json").write_text(json.dumps(report,indent=2))
 print(json.dumps(report,indent=2))

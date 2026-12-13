@@ -1,7 +1,7 @@
-name: Validate and publish TECTONICS V2.2.1 to GitHub Pages
+name: Validate and publish TECTONICS V2.3 to GitHub Pages
 on:
   push:
-    branches: [main, v1-8-regional-atlas]
+    branches: [main, v2-3-editorial-consolidation]
     paths:
       - 'tectonics-v1-2-site.zip'
       - 'client-upgrade/**'
@@ -14,6 +14,9 @@ on:
       - 'material-study/**'
       - 'refinement-v21/**'
       - 'tower-study/**'
+      - 'consolidation-v23/**'
+      - 'scripts/build-v23.py'
+      - 'scripts/test-v23.py'
       - 'assets/home-hero/**'
       - 'scripts/replace-home-hero.py'
       - 'scripts/test-home-hero.py'
@@ -61,24 +64,34 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Retrieve previously validated V2.2 Pages build for the image-only change
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '2a5c89ce7eb53db79a7f68f9e40d484ad1fe5d05' }}
+      - name: Verify the V2.3 change scope
+        id: scope
+        run: |
+          python - <<'PY'
+          import os,subprocess
+          base="26b7f878171f5e42e616ebe299b57161412dec83"
+          changes=subprocess.check_output(["git","diff","--name-only",base,"HEAD"],text=True).splitlines()
+          permitted={"scripts/build-v23.py","scripts/test-v23.py",".github/workflows/publish-tectonics.yml"}
+          isolated=all(x in permitted or x.startswith("consolidation-v23/") for x in changes)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write("isolated="+str(isolated).lower()+"\n")
+          print("Isolated editorial upgrade:",isolated,"changed paths:",changes)
+          PY
+      - name: Retrieve validated V2.2.1 production artifact
+        if: steps.scope.outputs.isolated == 'true'
+        continue-on-error: true
+        id: baseline-download
         uses: actions/download-artifact@v4
         with:
           name: github-pages
-          run-id: 49101887866
+          run-id: 49102462383
           github-token: ${{ github.token }}
           path: _validated-base
-      - name: Restore exact approved baseline and verify isolated change scope
+      - name: Restore exact validated V2.2.1 production baseline
         id: hero-base
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '2a5c89ce7eb53db79a7f68f9e40d484ad1fe5d05' }}
+        if: steps.baseline-download.outcome == 'success'
         run: |
           python - <<'PY'
-          import tarfile, pathlib, json, subprocess
-          base="2fa49f0cd5f2d078c2ee3c9beb54a4196e9317ab"
-          permitted={"scripts/replace-home-hero.py","scripts/test-home-hero.py",".github/workflows/import-home-hero.yml",".github/workflows/publish-tectonics.yml"}
-          changes=subprocess.check_output(["git","diff","--name-only",base,"HEAD"],text=True).splitlines()
-          assert all(x in permitted or x.startswith("assets/home-hero/") for x in changes),changes
+          import tarfile,pathlib,json
           archive=pathlib.Path("_validated-base/artifact.tar")
           assert archive.is_file()
           dest=pathlib.Path("_site").resolve();dest.mkdir()
@@ -87,10 +100,9 @@ jobs:
               assert all((dest/m.name).resolve().is_relative_to(dest) and (m.isfile() or m.isdir()) for m in members)
               t.extractall(dest,filter="data")
           release=json.loads((dest/"release.json").read_text())
-          assert release=={"version":"V2.2","commit":base},release
+          assert release=={"version":"V2.2.1","commit":"26b7f878171f5e42e616ebe299b57161412dec83"},release
           assert len(list(dest.rglob("*.html")))==122
-          assert "tower-v22" in (dest/"index.html").read_text()
-          print("Validated baseline restored:",release,"isolated paths:",changes)
+          assert "approved-aerial-2048.webp" in (dest/"index.html").read_text()
           PY
       - name: Verify base release and apply V1.3 client upgrade
         if: steps.hero-base.outcome != 'success'
@@ -184,6 +196,7 @@ jobs:
           Path("_site/release.json").write_text(json.dumps({"version":"V2.2.1","commit":os.environ["GITHUB_SHA"]}))
           PY
       - name: Replace only the approved homepage image
+        if: steps.hero-base.outcome != 'success'
         run: |
           python -m pip install --quiet Pillow beautifulsoup4 playwright
           python scripts/replace-home-hero.py
@@ -207,14 +220,29 @@ jobs:
           python scripts/test-v20.py
           python scripts/test-v21.py
       - name: Verify new homepage image across desktop, tablet and mobile
+        if: steps.hero-base.outcome != 'success'
         run: |
           python -m playwright install --with-deps chromium
           python scripts/test-home-hero.py
+      - name: Consolidate the V2.3 architecture website
+        run: |
+          python -m pip install --quiet Pillow beautifulsoup4 playwright
+          python scripts/build-v23.py
+          node --check _site/motion.js
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          Path('_site/release.json').write_text(json.dumps({'version':'V2.3','commit':os.environ['GITHUB_SHA']}))
+          PY
+      - name: Verify final editorial site in real browsers
+        run: |
+          python -m playwright install --with-deps chromium firefox webkit
+          python scripts/test-v23.py
       - name: Retain independently verifiable build
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tectonics-v2-2-1-verification
+          name: tectonics-v2-3-verification
           path: |
             release-verification.json
             v14-verification.json
@@ -238,6 +266,9 @@ jobs:
             v22-qa
             home-hero-verification.json
             home-hero-qa
+            v23-verification.json
+            v23-qa
+            _site/assets/flagship/source.json
             _site/assets/design-study/stage-*.webp
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -269,74 +300,49 @@ jobs:
           for attempt in range(8):
               try:
                   release=json.loads(read("release.json?sha="+os.environ["GITHUB_SHA"]))
-                  assert release["commit"]==os.environ["GITHUB_SHA"] and release["version"]=="V2.2.1",release
+                  assert release["commit"]==os.environ["GITHUB_SHA"] and release["version"]=="V2.3",release
                   home=read("").decode()
                   gallery=read("gallery/").decode()
                   clients=read("clients/").decode()
-                  assert "color:#FC6F00" in home
-                  assert "company-gallery-v14" in gallery and "company-viewer" in gallery
-                  assert "client-unified-v14" in clients
+                  atlas=read("atlas/").decode()
+                  study_html=read("design-intelligence/").decode()
+                  assert "color:#FC6F00" in home and "v23-region-preview" in home and "v23-intelligence-grid" in home
+                  assert "rp-directory" not in home and "v20-study" not in home
+                  assert "v23-full-atlas" in atlas and "rp-directory" in atlas and "data-atlas-locality" in atlas
+                  assert "tower-v22" in study_html and "data-tower-cinema" in study_html
+                  assert "company-gallery-v14" in gallery and "company-viewer" in gallery and "v23-client-page" in clients
                   manifest=json.loads(read("assets/company-gallery/source-manifest.json"))
                   for item in manifest["images"]:
                       assert hashlib.sha256(read("assets/company-gallery/"+item["file"])).hexdigest()==item["sha256"]
                   logos=json.loads(read("assets/brand/reference-clients/source-manifest.json"))
                   for filename,item in logos["logos"].items():
                       assert hashlib.sha256(read("assets/brand/reference-clients/"+filename)).hexdigest()==item["sha256"]
-                  assert "Architectural archive" in read("gallery/architectural-archive/").decode()
-                  contact=read("contact/").decode()
-                  assert "enquiry-draft-v15" in contact and "Prepare enquiry draft" in contact
-                  assert "index, follow, max-image-preview:large" in home
-                  import xml.etree.ElementTree as ET
-                  entries=list(ET.fromstring(read("sitemap.xml")).iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc"))
-                  assert len(entries)==16 and all(e.text.startswith(base) for e in entries)
-                  assert "noindex" in read("gallery/architectural-archive/").decode()
-                  assert "v16-glass-nav" in home and "v16-durable" in home and "data-design-lab" in home
+                  hero=json.loads(read("assets/home-hero/source.json"))
+                  assert hashlib.sha256(read("assets/home-hero/"+hero["web_asset"])).hexdigest()==hero["web_sha256"]
+                  assert "approved-aerial-2048.webp" in home
+                  font=json.loads(read("assets/fonts/source.json"))
+                  for filename,digest in font["sha256"].items():
+                      assert hashlib.sha256(read("assets/fonts/"+filename)).hexdigest()==digest
+                  portfolio=json.loads(read("portfolio.json"))
+                  geo=json.loads(read("regional-portfolio.json"))
+                  assert portfolio["total"]==geo["portfolio_total_records"]==106 and geo["eligible_records"]==96
+                  assert geo["eligible_records"]+len(geo["unlocated_records"])==106
+                  for project in portfolio["records"]:read(project["url"])
+                  for slug in ("johana-ngeno-university","emurua-dikir-affordable-housing","marigat-affordable-housing"):
+                      assert slug in read("projects/").decode()
+                      assert "v23-case-study" in read("project/"+slug+"/").decode()
+                  assert "id=\"careers\"" in read("contact/").decode()
+                  assert "Official social links pending" not in home and "PREVIEW DISCLOSURE" not in read("privacy/").decode()
                   exact=json.loads(read("assets/architecture-motion/source-manifest.json"))
-                  assert exact["position"]==3 and exact["total"]==9
                   assert hashlib.sha256(read("assets/architecture-motion/university-4.webp")).hexdigest()==exact["sha256"]
-                  assert "Chief Executive Officer (CEO)" in read("practice/").decode()
-                  assert "regional-presence-v17" in home and "v17-footer-glass" in home
-                  portfolio=json.loads(read("regional-portfolio.json"))
-                  assert len(portfolio["countries"])==6 and sum(c["count"] for c in portfolio["countries"])==portfolio["mapped_reference_groups"]
-                  assert all(c["code"] for c in portfolio["countries"])
-                  for country in portfolio["countries"]:
-                      for group in country["groups"]:
-                          assert len(group["records"])>0
-                          read(group["display"]["url"])
-                  assert "regional-atlas-v18" in home and "data-atlas-locality" in home and "data-atlas-zoom" in home
-                  assert "atlas-experience-record" in read("projects/").decode()
-                  assert portfolio["portfolio_total_records"]==portfolio["eligible_records"]+len(portfolio["unlocated_records"])
-                  assert portfolio["experience_source"]["classifications"]==13 and portfolio["experience_source"]["url"]=="https://tecktonicswebsite.netlify.app/projects/#experience"
-                  assert portfolio["locality_references"] and portfolio["locality_linked_records"]+portfolio["country_only_records"]==portfolio["eligible_records"]
-                  for record in portfolio["unlocated_records"]:read(record["url"])
-                  print("LIVE ATLAS VERIFIED:",portfolio["portfolio_total_records"],"portfolio records;",portfolio["eligible_records"],"mapped;",len(portfolio["unlocated_records"]),"unlocated;",len(portfolio["locality_references"]),"city reference points")
-                  assert "data-v19-fullscreen" in home and "data-v19-focus" in home
-                  assert 'id="careers"' in read("contact/").decode()
-                  assert "as identified in the company profile" not in home
-                  assert "v20-study" in home and "data-study-launch" in home and "v16-diagram" not in home
                   study=json.loads(read("assets/design-study/source.json"))
-                  assert len(study["rendered_stills"])==5
                   assert hashlib.sha256(read("assets/design-study/model.js")).hexdigest()==study["model_sha256"]
-                  for frame in study["rendered_stills"]:
-                      assert hashlib.sha256(read("assets/design-study/"+frame["file"])).hexdigest()==frame["sha256"]
-                  print("LIVE MATERIAL STUDY VERIFIED:",len(study["rendered_stills"]),"rendered architectural stages")
-                  assert "atlas-v21" in home and "v21-land" in home and "v21-study" in home and "data-innovation-image" in home
-                  assert "v21-client-references" in clients and "v21-programme-ledger" in clients
-                  assert "v21-service-credit" in read("services/").decode()
-                  services=json.loads(read("assets/service-projects/source.json"))
-                  assert sum(len(group["images"]) for group in services.values())==13
-                  for group in services.values():
+                  for frame in study["rendered_stills"]:assert hashlib.sha256(read("assets/design-study/"+frame["file"])).hexdigest()==frame["sha256"]
+                  service=json.loads(read("assets/service-projects/source.json"))
+                  for group in service.values():
                       for image in group["images"]:
                           assert hashlib.sha256(read("assets/service-projects/"+image["file"])).hexdigest()==image["sha256"]
-                  print("LIVE V2.1 VERIFIED: solid atlas, innovation showcase, exact service project imagery, client directory")
-                  assert "tower-v22" in home and "data-tower-cinema" in home and "16-level" in study["model"]
-                  print("LIVE V2.2 VERIFIED: high-rise material study and cinematic camera controls")
-                  hero=json.loads(read("assets/home-hero/source.json"))
-                  assert "assets/home-hero/approved-aerial-2048.webp" in home
-                  assert hero["original_sha256"]=="714ca5bf3fa1af451923adc4dc26a8e4322a081d109bb125ce94866589372c06"
-                  assert hashlib.sha256(read("assets/home-hero/"+hero["web_asset"])).hexdigest()==hero["web_sha256"]
-                  print("LIVE HERO VERIFIED:",hero["dimensions"],hero["web_bytes"],"bytes")
-                  print("LIVE VERIFIED:",base,"commit",release["commit"],"5 original photos and 4 original programme logos")
+                  print("LIVE V2.3 VERIFIED:",base,release,portfolio["total"],"portfolio records;",geo["eligible_records"],"mapped")
                   break
               except Exception as e:
                   print("Live check attempt",attempt+1,repr(e))

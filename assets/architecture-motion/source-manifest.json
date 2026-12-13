@@ -1,0 +1,23 @@
+{
+  "reference_page": "https://tectonics-international.netlify.app/project/university/",
+  "position": 3,
+  "total": 9,
+  "title": "Campus architecture",
+  "alt": "Johana Ngeno University \u2014 Campus architecture visualization",
+  "source_url": "https://tectonics-international.netlify.app/assets/university-4.webp",
+  "width": 1536,
+  "height": 1024,
+  "bytes": 196488,
+  "sha256": "f215a53f725d31958ad459a979434966285402048cb6b1db4b27311133fff76e",
+  "sequence": [
+    "/assets/university-3.webp",
+    "/assets/university-12.webp",
+    "/assets/university-4.webp",
+    "/assets/university-5.webp",
+    "/assets/university-8.webp",
+    "/assets/university-9.webp",
+    "/assets/university-20.webp",
+    "/assets/university-ETE5.webp",
+    "/assets/university-2.webp"
+  ]
+}

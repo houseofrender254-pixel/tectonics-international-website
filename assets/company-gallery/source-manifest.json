@@ -1,0 +1,81 @@
+{
+  "reference_page": "https://tectonics-international.netlify.app/gallery/",
+  "source_gallery_unique_images": 5,
+  "duplicate_hero_reference": "company-site-dialogue.webp",
+  "images": [
+    {
+      "file": "company-presidential-presentation.jpeg",
+      "source_url": "https://tectonics-international.netlify.app/assets/company-presidential-presentation.jpeg",
+      "width": 1600,
+      "height": 1068,
+      "sha256": "44222f7b3f959f77e6aaa7274ac5c5fc39a1712c635d2bc98f9b94f392961dec",
+      "bytes": 225471,
+      "alt": "Presidential presentation — Presentation to His Excellency President William Ruto",
+      "title": "Presentation to His Excellency President William Ruto",
+      "caption": "Presenting the Johana Ngeno University proposal through architectural drawings and project visualizations.",
+      "classification": "INSIDE THE PRACTICE"
+    },
+    {
+      "file": "company-coordination.webp",
+      "source_url": "https://tectonics-international.netlify.app/assets/company-coordination.webp",
+      "width": 1600,
+      "height": 2125,
+      "sha256": "5092f65b0d001ad8fd26e4e4e77f9e40a05e13c30a55d558e759b515722cb6af",
+      "bytes": 376774,
+      "alt": "Inside the practice — On-site coordination",
+      "title": "On-site coordination",
+      "caption": "A shared table for project discussion, document review and team coordination.",
+      "classification": "INSIDE THE PRACTICE"
+    },
+    {
+      "file": "company-drawing-review.webp",
+      "source_url": "https://tectonics-international.netlify.app/assets/company-drawing-review.webp",
+      "width": 1600,
+      "height": 2125,
+      "sha256": "bc186a6fc8e0efc1d66a9db8f6c3a36b78b50898aae1a65e63f387f721842edb",
+      "bytes": 406922,
+      "alt": "Inside the practice — The detail, discussed together",
+      "title": "The detail, discussed together",
+      "caption": "A collaborative review of drawings and project documents, bringing different perspectives to the same brief.",
+      "classification": "INSIDE THE PRACTICE"
+    },
+    {
+      "file": "company-site-dialogue.webp",
+      "source_url": "https://tectonics-international.netlify.app/assets/company-site-dialogue.webp",
+      "width": 1600,
+      "height": 1205,
+      "sha256": "69ebaa7706976397607829e1bad804e0a46e86984f2cf2985d219dac5db58725",
+      "bytes": 571308,
+      "alt": "Inside the practice — Where drawings meet the site",
+      "title": "Where drawings meet the site",
+      "caption": "An on-site discussion connecting project documentation with the physical context of the work.",
+      "classification": "INSIDE THE PRACTICE"
+    },
+    {
+      "file": "company-voi-site-meeting.jpeg",
+      "source_url": "https://tectonics-international.netlify.app/assets/company-voi-site-meeting.jpeg",
+      "width": 1280,
+      "height": 960,
+      "sha256": "6f3bffaee4bc7b980a4cc60429fca545fe416ada66416d25c81201a583437526",
+      "bytes": 219833,
+      "alt": "Voi ESP Market — Voi ESP Market — site meeting",
+      "title": "Voi ESP Market — site meeting",
+      "caption": "A site meeting at Voi ESP Market, bringing the project team together to review drawings and coordinate site matters.",
+      "classification": "INSIDE THE PRACTICE"
+    }
+  ],
+  "brand": {
+    "source_url": "https://tectonics-international.netlify.app/assets/logo.png",
+    "sha256": "faf2e8b1980692856767704efdb0116e77a5a717002d9c5e7050483a26286db2",
+    "width": 1976,
+    "height": 796,
+    "sampled_orange_hex": "#FC6F00",
+    "rgb": [
+      252,
+      111,
+      0
+    ],
+    "method": "Most frequent opaque orange pixel in original published raster; alpha >=245 and R>180, 35<G<185, B<75, R-G>75. Raster is not a formal brand guide.",
+    "matching_pixels": 11086
+  }
+}

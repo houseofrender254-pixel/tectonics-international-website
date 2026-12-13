@@ -1,7 +1,7 @@
-name: Validate and publish TECTONICS V1.7 to GitHub Pages
+name: Validate and publish TECTONICS V1.8 to GitHub Pages
 on:
   push:
-    branches: [main, v1-7-regional-footer]
+    branches: [main, v1-8-regional-atlas]
     paths:
       - 'tectonics-v1-2-site.zip'
       - 'client-upgrade/**'
@@ -9,6 +9,11 @@ on:
       - 'launch-upgrade/**'
       - 'glass-upgrade/**'
       - 'regional-upgrade/**'
+      - 'atlas-upgrade/**'
+      - 'portfolio-evidence/**'
+      - 'scripts/enrich-portfolio-v18.py'
+      - 'scripts/build-v18.py'
+      - 'scripts/test-v18.py'
       - 'geography/**'
       - 'scripts/build-v17.py'
       - 'scripts/test-v17.py'
@@ -111,13 +116,15 @@ jobs:
           cp -a _site _site_v14_baseline
           python scripts/build-v15.py
           python scripts/build-v16.py
+          python scripts/enrich-portfolio-v18.py
           python scripts/test-portfolio-sync.py
           python scripts/build-v17.py
+          python scripts/build-v18.py
           node --check _site/motion.js
           python - <<'PY'
           import json,os
           from pathlib import Path
-          Path("_site/release.json").write_text(json.dumps({"version":"V1.7","commit":os.environ["GITHUB_SHA"]}))
+          Path("_site/release.json").write_text(json.dumps({"version":"V1.8","commit":os.environ["GITHUB_SHA"]}))
           PY
       - name: Real browser acceptance tests
         run: |
@@ -126,10 +133,11 @@ jobs:
           python scripts/test-v15.py
           python scripts/test-v16.py
           python scripts/test-v17.py
+          python scripts/test-v18.py
       - name: Retain independently verifiable build
         uses: actions/upload-artifact@v4
         with:
-          name: tectonics-v1-7-verification
+          name: tectonics-v1-8-verification
           path: |
             release-verification.json
             v14-verification.json
@@ -141,6 +149,9 @@ jobs:
             v17-verification.json
             v17-sync-verification.json
             v17-qa
+            v18-location-enrichment.json
+            v18-verification.json
+            v18-qa
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
@@ -171,7 +182,7 @@ jobs:
           for attempt in range(8):
               try:
                   release=json.loads(read("release.json?sha="+os.environ["GITHUB_SHA"]))
-                  assert release["commit"]==os.environ["GITHUB_SHA"] and release["version"]=="V1.7",release
+                  assert release["commit"]==os.environ["GITHUB_SHA"] and release["version"]=="V1.8",release
                   home=read("").decode()
                   gallery=read("gallery/").decode()
                   clients=read("clients/").decode()
@@ -205,6 +216,13 @@ jobs:
                       for group in country["groups"]:
                           assert len(group["records"])>0
                           read(group["display"]["url"])
+                  assert "regional-atlas-v18" in home and "data-atlas-locality" in home and "data-atlas-zoom" in home
+                  assert "atlas-experience-record" in read("projects/").decode()
+                  assert portfolio["portfolio_total_records"]==portfolio["eligible_records"]+len(portfolio["unlocated_records"])
+                  assert portfolio["experience_source"]["classifications"]==13 and portfolio["experience_source"]["url"]=="https://tecktonicswebsite.netlify.app/projects/#experience"
+                  assert portfolio["locality_references"] and portfolio["locality_linked_records"]+portfolio["country_only_records"]==portfolio["eligible_records"]
+                  for record in portfolio["unlocated_records"]:read(record["url"])
+                  print("LIVE ATLAS VERIFIED:",portfolio["portfolio_total_records"],"portfolio records;",portfolio["eligible_records"],"mapped;",len(portfolio["unlocated_records"]),"unlocated;",len(portfolio["locality_references"]),"city reference points")
                   print("LIVE VERIFIED:",base,"commit",release["commit"],"5 original photos and 4 original programme logos")
                   break
               except Exception as e:

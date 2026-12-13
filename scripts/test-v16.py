@@ -42,17 +42,17 @@ with sync_playwright() as p:
         assert hashlib.sha256(page.request.get(base+"assets/architecture-motion/university-4.webp").body()).hexdigest()==m["sha256"]
         lab=page.locator("[data-design-lab]")
         lab.scroll_into_view_if_needed()
-        for n in range(4):
+        for n in range(5):
             lab.locator(f'[data-design-step="{n}"]').click()
-            expect(lab.locator("[data-design-counter]")).to_have_text(f"0{n+1} / 04")
+            expect(lab.locator("[data-design-counter]")).to_have_text(f"0{n+1} / 05")
             expect(lab.locator(f'[data-design-step="{n}"]')).to_have_attribute("aria-pressed","true")
         expect(lab.locator("[data-stage-real]")).to_be_visible()
         page.wait_for_function("()=>{const i=document.querySelector('[data-stage-real] img');return i.complete&&i.naturalWidth>0&&getComputedStyle(i).display!=='none'}")
         lab.locator("[data-design-range]").fill("1")
-        expect(lab.locator("[data-design-counter]")).to_have_text("02 / 04")
+        expect(lab.locator("[data-design-counter]")).to_have_text("02 / 05")
         lab.locator('[data-design-step="1"]').focus()
         page.keyboard.press("ArrowRight")
-        expect(lab.locator("[data-design-counter]")).to_have_text("03 / 04")
+        expect(lab.locator("[data-design-counter]")).to_have_text("03 / 05")
         if engine=="chromium" and w in (1440,390) and not reduced:page.screenshot(path=str(shots/f"design-lab-{w}.png"),animations="disabled")
         if engine=="chromium" and w==1440:
             report["performance"].update(page.evaluate("window.__perf||{}"))

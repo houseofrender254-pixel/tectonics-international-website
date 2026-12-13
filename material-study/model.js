@@ -14,7 +14,7 @@ export function createStudy(host, options={}){
  const camera=new THREE.PerspectiveCamera(36,1,.2,240);
  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;controls.enablePan=true;controls.minDistance=29;controls.maxDistance=115;controls.maxPolarAngle=Math.PI*.48;controls.minPolarAngle=.24;controls.target.set(0,4,0);
  let daylight='day',stage=0,explosion=.52,finish='natural',disposed=false,raf=0;
- const room=new RoomEnvironment(),pmrem=new THREE.PMREMGenerator(renderer);const env=pmrem.fromScene(room,.055);scene.environment=env.texture;scene.environmentIntensity=.88;room.dispose();pmrem.dispose();
+ const room=new RoomEnvironment(),pmrem=new THREE.PMREMGenerator(renderer);const env=pmrem.fromScene(room,.055);scene.environment=env.texture;scene.environmentIntensity=.88;room.dispose?.();pmrem.dispose();
  const ambient=new THREE.HemisphereLight(0xf4f6ff,0x777264,1.85);scene.add(ambient);
  const sun=new THREE.DirectionalLight(0xffedda,3.1);sun.position.set(-32,48,24);sun.castShadow=true;sun.shadow.mapSize.set(options.capture?2048:1024,options.capture?2048:1024);
  Object.assign(sun.shadow.camera,{left:-29,right:29,top:29,bottom:-29,near:1,far:120});sun.shadow.bias=-.00025;sun.shadow.normalBias=.075;sun.shadow.radius=3;scene.add(sun,sun.target);
@@ -78,7 +78,7 @@ export function createStudy(host, options={}){
   solid(massing,w+.34,.24,d+.34,x,levels*H+.66,z,stone);
   for(let l=0;l<levels;l++){
    const y=.22+l*H,fg=group(floors),sg=group(skin),mg=group(systems);levelGroups.push({g:fg,l});facadeGroups.push({g:sg,l,x});systemGroups.push({g:mg,l});
-   solid(fg,w+.2,slab,d+.2,x,y+slab/2,z,concrete);
+   solid(fg,w,slab,d,x,y+slab/2,z,concrete);
    const colsX=[x-w/2+.38,x+w/2-.38],count=Math.max(2,Math.round(d/3.5));
    for(const cx of colsX)for(let j=0;j<=count;j++){const cz=z-d/2+.35+j*(d-.7)/count;solid(fg,.36,H-slab,.36,cx,y+slab+(H-slab)/2,cz,concrete)}
    // Solid core and interior partition, consistent floor positions.
@@ -106,12 +106,12 @@ export function createStudy(host, options={}){
     }
     solid(sg,dir==='x'?.12:.24,h+.26,dir==='x'?.24:.12,gx(length/2),cy,gz(length/2),metal);
    }
-   facade(d,'z',x-w/2,z);facade(d,'z',x+w/2,z);facade(w,'x',x,z-d/2);facade(w,'x',x,z+d/2);
+   if(d>10){const innerLength=d-6.3,innerCenter=z+3.15;if(x<0){facade(d,'z',x-w/2,z);facade(innerLength,'z',x+w/2,innerCenter)}else{facade(innerLength,'z',x-w/2,innerCenter);facade(d,'z',x+w/2,z)}}facade(w,'x',x,z-d/2);facade(w,'x',x,z+d/2);
    // Recessed pale stone end piers.
    for(const sx of [-1,1])for(const sz of [-1,1])solid(sg,.48,H,.48,x+sx*(w/2-.16),y+H/2,z+sz*(d/2-.16),stone);
   }
   const rg=group(roofParts);rg.userData.level=levels;
-  const top=.22+H*levels;solid(rg,w+.45,.32,d+.45,x,top+.16,z,concrete);solid(rg,w+.12,.10,d+.12,x,top+.34,z,roof);
+  const top=.22+H*levels;solid(rg,w,.32,d,x,top+.16,z,concrete);solid(rg,w,.10,d,x,top+.34,z,roof);
   for(const side of [-1,1]){
    solid(rg,.19,.58,d+.32,x+side*(w/2+.10),top+.59,z,stone);
    solid(rg,w+.32,.58,.19,x,top+.59,z+side*(d/2+.1),stone);
@@ -141,8 +141,8 @@ export function createStudy(host, options={}){
  function resetCamera(){const w=host.clientWidth||900,h=host.clientHeight||580;const ratio=w/h;let factor=ratio<1.3?1.22:1;const extra=stage===3?1.12:1;
   camera.position.set(39*factor*extra,28*factor*extra,44*factor*extra);controls.target.set(0,stage===3?7:4,0);controls.update();request()}
  function setStage(n){
-  stage=Math.max(0,Math.min(4,Number(n)));const isMass=stage===0,isSpatial=stage===1,isExploded=stage===3;
-  massing.visible=isMass;floors.visible=!isMass;skin.visible=stage>=2;systems.visible=isExploded;roofParts.visible=stage>=2;detail.visible=stage===4||stage===2;land.visible=stage!==3;
+  stage=Math.max(0,Math.min(4,Number(n)));const isMass=stage===0,isSpatial=stage===1,isExploded=stage===3;renderer.domElement.dataset.stage=String(stage);
+  massing.visible=isMass;floors.visible=!isMass;skin.visible=stage>=2;systems.visible=isExploded;roofParts.visible=stage>=2;detail.visible=stage===4;land.visible=stage===0||stage===1||stage===4;
   const lift=isExploded?explosion*3.2:0;
   for(const {g,l} of levelGroups)g.position.set(0,l*lift,0);
   for(const {g,l,x} of facadeGroups)g.position.set(isExploded?(x===0?0:Math.sign(x)*explosion*4.5):0,l*lift, isExploded&&x===0?-explosion*3.5:0);
@@ -154,8 +154,8 @@ export function createStudy(host, options={}){
   request(true);
  }
  function setExplode(v){explosion=Math.max(0,Math.min(1,Number(v)));setStage(stage)}
- function setFinish(v){finish=v==='graphite'?'graphite':'natural';setStage(stage)}
- function setLight(v){daylight=v==='dusk'?'dusk':'day';const dusk=daylight==='dusk';scene.background.set(dusk?0x222b3b:0x343e38);ambient.color.set(dusk?0xaabde1:0xf4f6ff);ambient.intensity=dusk?.87:1.85;sun.color.set(dusk?0xffbf8b:0xffedda);sun.intensity=dusk?1.8:3.1;sun.position.set(dusk?-37:-32,dusk?18:48,dusk?30:24);glass.emissive.set(dusk?0xcaa36f:0x000000);glass.emissiveIntensity=dusk?.18:0;renderer.toneMappingExposure=dusk?1.02:1.17;request(true)}
+ function setFinish(v){finish=v==='graphite'?'graphite':'natural';renderer.domElement.dataset.finish=finish;setStage(stage)}
+ function setLight(v){daylight=v==='dusk'?'dusk':'day';const dusk=daylight==='dusk';renderer.domElement.dataset.lighting=daylight;scene.background.set(dusk?0x222b3b:0x343e38);ambient.color.set(dusk?0xaabde1:0xf4f6ff);ambient.intensity=dusk?.87:1.85;sun.color.set(dusk?0xffbf8b:0xffedda);sun.intensity=dusk?1.8:3.1;sun.position.set(dusk?-37:-32,dusk?18:48,dusk?30:24);glass.emissive.set(dusk?0xcaa36f:0x000000);glass.emissiveIntensity=dusk?.18:0;renderer.toneMappingExposure=dusk?1.02:1.17;request(true)}
  function rotate(a){const delta=camera.position.clone().sub(controls.target);delta.applyAxisAngle(new THREE.Vector3(0,1,0),a);camera.position.copy(controls.target).add(delta);controls.update();request()}
  function zoom(f){const d=camera.position.clone().sub(controls.target);const l=Math.max(controls.minDistance,Math.min(controls.maxDistance,d.length()*f));camera.position.copy(controls.target).add(d.setLength(l));controls.update();request()}
  function resize(){if(disposed)return;const w=Math.max(2,host.clientWidth),h=Math.max(2,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();request()}

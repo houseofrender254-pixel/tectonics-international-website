@@ -329,6 +329,11 @@ if image_data:
 # The prior render was sometimes visually blank despite loaded bytes: make the poster a
 # normal-flow image, with live canvas over the same stable viewport, and no obscuring mask.
 study.select_one(".v20-study")["class"].append("v23-study")
+poster=study.select_one("[data-study-poster]")
+poster["loading"]="eager";poster["decoding"]="sync";poster["fetchpriority"]="high"
+# The stage image is the primary study visual, not a deferred decorative image.
+assert poster["src"]=="../assets/design-study/stage-05.webp"
+assert (ROOT/"assets/design-study/stage-05.webp").is_file()
 save(study_path,study)
 innovation.clear()
 innovation.append(frag(f'''<div class="eyebrow"><span>06 / INNOVATION &amp; TECHNOLOGY</span><span>MATERIAL &amp; METHOD</span></div><div class="v23-intelligence-grid"><div><h2 class="display">Ideas take<br>material form.</h2><p>Design intelligence connects architectural thinking, material expression and technical coordination. Digital tools help us explore these relationships with clarity, from concept to visualisation.</p><a class="round-link" href="design-intelligence/index.html">Explore design intelligence ↗</a></div><a class="v23-intelligence-image" href="design-intelligence/index.html">{source_asset("assets/design-study/stage-05.webp","Interactive planted tower — original architectural concept",ROOT/"index.html")}<span>INTERACTIVE ARCHITECTURAL STUDY ↗</span></a></div>'''))
@@ -464,7 +469,8 @@ for p in pages:
 js=ROOT/"motion.js";code=js.read_text()
 code=code.replace("'People','The next chapter'","'People','Regional presence','The next chapter'").replace("active/8*100","active/9*100")
 code=code.replace("if(chapters.length){document.querySelector('#chapter-number')","if(chapters.length&&document.querySelector('#chapter-number')){document.querySelector('#chapter-number')")
-code=code.replace("new URL('assets/design-study/',document.baseURI)","new URL('/tectonics-international-website/assets/design-study/',location.origin)")
+code=code.replace("new URL('assets/design-study/',document.baseURI)","new URL('./',new URL(lab.querySelector('[data-study-poster]').getAttribute('src'),document.baseURI))")
+code=code.replace("poster.src=new URL('stage-0'+(index+1)+'.webp',base).href;","const nextPoster=new URL('stage-0'+(index+1)+'.webp',base).href;if(poster.src!==nextPoster)poster.src=nextPoster;")
 # Lower maximum automatic focus; retain manual zoom and camera controls.
 code=code.replace("const bw=Math.max(100,w*1.5,h*1.5*1040/590)","const bw=Math.max(220,w*1.7,h*1.7*1040/590)")
 code=code.replace("const w=155,h=w*590/1040","const w=235,h=w*590/1040")

@@ -85,11 +85,15 @@ def run_case(browser,engine,w,h,mobile=False,reduced=False):
     page.goto(base+"gallery/architectural-archive/",wait_until="domcontentloaded")
     assert page.locator("main [data-full]").count()>0
     no_overflow(page)
-    if mobile:
+    if w<=760:
+        assert page.locator(".menu").is_visible()
         page.locator(".menu").click()
         assert page.locator("#navigation").evaluate("(e)=>e.classList.contains('open')")
         page.keyboard.press("Escape")
         assert not page.locator("#navigation").evaluate("(e)=>e.classList.contains('open')")
+    else:
+        assert page.locator("#navigation").is_visible()
+        assert page.locator("#navigation .navlink").count()==6
     page.goto(base+"contact/",wait_until="domcontentloaded")
     assert page.locator("#contact-form").count()==1
     assert not page.locator("#contact-form").evaluate("(f)=>f.checkValidity()")

@@ -1,0 +1,8 @@
+(()=>{'use strict';const lab=document.querySelector('.tower-v22');if(!lab)return;const btn=lab.querySelector('[data-tower-cinema]'),launch=lab.querySelector('[data-study-launch]'),status=lab.querySelector('[data-study-status]');let requested=false,observer=null;
+function sync(){const on=!!lab.towerStudy?.isPlaying();btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'Ⅱ Pause cinematic orbit':'▶ Play cinematic orbit'}
+function watch(){observer?.disconnect();const canvas=lab.towerStudy?.canvas;if(canvas){observer=new MutationObserver(sync);observer.observe(canvas,{attributes:true,attributeFilter:['data-playing']});}}
+function play(){if(!lab.towerStudy)return;watch();lab.towerStudy.play();sync();status.textContent='Cinematic camera sequence. Pause or drag the model to resume manual exploration.'}
+new MutationObserver(()=>{if(lab.dataset.studyReady==='true'){watch();if(requested){requested=false;play()}}else if(lab.dataset.studyReady==='false'){requested=false;sync()}}).observe(lab,{attributes:true,attributeFilter:['data-study-ready']});
+btn.addEventListener('click',()=>{if(lab.towerStudy){if(lab.towerStudy.isPlaying())lab.towerStudy.pause();else play();sync()}else{requested=true;launch.click()}});
+lab.querySelectorAll('[data-design-step],[data-study-stage-picker],[data-design-range],[data-study-reset]').forEach(e=>{for(const evt of ['click','input','change'])e.addEventListener(evt,()=>{lab.towerStudy?.pause();sync()})});
+})();

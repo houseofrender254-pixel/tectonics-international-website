@@ -1,6 +1,7 @@
 """V2.3 visual, navigation, editorial and data regression tests."""
 import functools,http.server,json,threading,hashlib
 from pathlib import Path
+from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright,expect
 from PIL import Image,ImageStat
@@ -19,7 +20,10 @@ for p in ROOT.rglob("*.html"):
     s=BeautifulSoup(p.read_text(),"html.parser")
     assert not s.select_one(".v17-social") and "Official social links pending" not in s.get_text()
     assert s.select_one(".v17-footer-glass a[href$='#careers']")
-    assert s.select_one(".v17-footer-glass a[href$='atlas/index.html']")
+    a=next((a for a in s.select(".v17-footer-glass a[href]") if a.get_text(" ",strip=True)=="Regional atlas"),None)
+    assert a is not None,p
+    pageurl="https://example.test/tectonics-international-website/"+p.relative_to(ROOT).as_posix()
+    assert urljoin(pageurl,a["href"])=="https://example.test/tectonics-international-website/atlas/index.html",(p,a["href"])
 serve=Path("qa-v23-web").resolve();serve.mkdir(exist_ok=True)
 link=serve/"tectonics-international-website"
 if not link.exists():link.symlink_to(ROOT,target_is_directory=True)

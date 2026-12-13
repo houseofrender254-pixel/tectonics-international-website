@@ -1,0 +1,54 @@
+name: Publish TECTONICS V1.2 to GitHub Pages
+on:
+  push:
+    branches: [main]
+    paths: ['tectonics-v1-2-site.zip']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and extract approved release
+        shell: bash
+        run: |
+          echo '78e2eab436b8aad76eca1289ac2ced163a104c9cb23f8076b6ab8b27bf5cd8ba  tectonics-v1-2-site.zip' | sha256sum -c -
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+          dest = Path('_site').resolve()
+          with zipfile.ZipFile('tectonics-v1-2-site.zip') as z:
+              assert len(z.infolist()) == 304
+              assert z.testzip() is None
+              for entry in z.infolist():
+                  assert (dest / entry.filename).resolve().is_relative_to(dest)
+                  assert ((entry.external_attr >> 16) & 0o170000) != 0o120000
+              z.extractall(dest)
+          assert (dest / 'index.html').is_file()
+          assert (dest / 'motion.js').is_file()
+          assert (dest / 'styles.css').is_file()
+          assert (dest / '.nojekyll').is_file()
+          PY
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4

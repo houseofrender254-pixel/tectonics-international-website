@@ -72,7 +72,7 @@ for p in ROOT.rglob("*.html"):
 # country/city marker handling and camera constraints, but remove directory DOM dependency.
 motion=ROOT/"motion.js";code=motion.read_text()
 i=code.rfind("const root=document.querySelector('[data-regional]');if(!root)return;")
-j=code.index("view('africa');render();",i)
+j=code.index("view('africa');render();\n})();",i)
 old=code[i:j+len("view('africa');render();")]
 v=old
 def replace(a,b):
@@ -100,7 +100,7 @@ replace("selected='';region='';locality='';query.value='';precision.value='';cam
 start=v.index("root.querySelector('[data-atlas-clear]')");end=v.index("localityInput.addEventListener",start)
 v=v[:start]+v[end:]
 replace("previewLink.addEventListener('click',e=>{if(selected){e.preventDefault();revealPanel(byCode.get(selected))}});","")
-replace("view('africa');render();","view('africa');render();")
+assert not any(x in v for x in ("query.value","precision.value","byCode","revealPanel","filters.forEach","unpinned","[data-atlas-clear]")), "Directory dependency left in map controller"
 # Legacy bookmarked country anchors resolve to the same destination.
 v+="\nconst legacy=location.hash.match(/^#rp-country-([A-Z]{3})$/);if(legacy&&byCountry.has(legacy[1]))location.replace('../geographical-index/index.html?country='+legacy[1]);else if(location.hash==='#regional-unlocated')location.replace('../geographical-index/index.html?precision=unlocated');"
 motion.write_text(code[:i]+v+code[j+len("view('africa');render();"):]+"\n"+Path("consolidation-v23/geographical-index.js").read_text(),encoding="utf-8")

@@ -1,0 +1,78 @@
+name: Acquire authoritative gallery and logo
+on:
+  push:
+    branches: [v1-4-gallery-refinement]
+    paths: ['.github/workflows/acquire-gallery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Capture gallery and original corporate mark
+        run: |
+          python -m pip install --quiet beautifulsoup4 Pillow
+          python - <<'PY'
+          import runpy, json, hashlib, io
+          from pathlib import Path
+          from urllib.parse import urljoin, urlsplit
+          from bs4 import BeautifulSoup
+          from PIL import Image
+          m=runpy.run_path("scripts/fetch-client-logos.py")
+          source="https://tectonics-international.netlify.app/gallery/"
+          data,url=m["fetch"](source,4*1024*1024)
+          dest=Path("reference-gallery")
+          dest.mkdir()
+          (dest/"gallery.html").write_bytes(data)
+          soup=BeautifulSoup(data,"html.parser")
+          main=soup.find("main")
+          assert main, "No gallery main"
+          logo,_=m["fetch"]("https://tectonics-international.netlify.app/assets/logo.png",20*1024*1024)
+          (dest/"official-logo.png").write_bytes(logo)
+          refs=[]
+          for img in main.select("img"):
+              attrs=dict(img.attrs)
+              anc=[]
+              for node in list(img.parents)[:4]:
+                  anc.append({"tag":node.name,"attrs":dict(node.attrs),"text":node.get_text(" ",strip=True)[:400]})
+              refs.append({"img":attrs,"ancestors":anc})
+          (dest/"image-references.json").write_text(json.dumps(refs,indent=2,ensure_ascii=False))
+          candidates=set()
+          for img in main.select("img"):
+              for node in [img,*list(img.parents)[:3]]:
+                  for k,v in node.attrs.items():
+                      if isinstance(v,str) and k in ("src","data-src","data-full","data-image","data-large","data-original","data-lightbox","href","srcset","data-srcset"):
+                          for value in v.split(","):
+                              parts=value.strip().split()
+                              if not parts: continue
+                              ref=urljoin(url,parts[0])
+                              if m["allowed"](ref) and urlsplit(ref).path.lower().endswith((".png",".jpg",".jpeg",".webp",".avif")): candidates.add(ref)
+          for a in main.select("a[href],button[data-full],button[data-image],button[data-lightbox]"):
+              for k in ("href","data-full","data-image","data-lightbox"):
+                  if a.get(k):
+                      ref=urljoin(url,a[k])
+                      if m["allowed"](ref) and urlsplit(ref).path.lower().endswith((".png",".jpg",".jpeg",".webp",".avif")): candidates.add(ref)
+          assert candidates, "No gallery images identified"
+          files=dest/"assets"
+          files.mkdir()
+          manifest=[]
+          for i,ref in enumerate(sorted(candidates)):
+              blob,actual=m["fetch"](ref,40*1024*1024)
+              im=Image.open(io.BytesIO(blob)); im.verify()
+              im=Image.open(io.BytesIO(blob))
+              ext={"JPEG":"jpg","PNG":"png","WEBP":"webp","AVIF":"avif"}[im.format]
+              fname=f"{i+1:03d}.{ext}"
+              (files/fname).write_bytes(blob)
+              manifest.append({"url":actual,"file":fname,"width":im.width,"height":im.height,"sha256":hashlib.sha256(blob).hexdigest(),"bytes":len(blob)})
+          (dest/"assets-manifest.json").write_text(json.dumps(manifest,indent=2))
+          print(json.dumps({"gallery_img_elements":len(refs),"candidate_originals":len(manifest),"bytes":sum(x["bytes"] for x in manifest)},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: authoritative-gallery-source
+          path: reference-gallery
+          if-no-files-found: error

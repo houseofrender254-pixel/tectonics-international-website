@@ -82,7 +82,7 @@ with sync_playwright() as p:
         if engine=="chromium" and w in (390,1440):page.screenshot(path=str(out/f"case-study-{w}.png"),animations="disabled")
         page.goto(base+"design-intelligence/",wait_until="domcontentloaded")
         lab=page.locator(".tower-v22")
-        poster=lab.locator("[data-study-poster]");poster.scroll_into_view_if_needed();poster.evaluate("(i)=>i.decode()")
+        poster=lab.locator("[data-study-poster]");poster.scroll_into_view_if_needed();page.wait_for_function("()=>{const im=document.querySelector('[data-study-poster]');return im.complete&&im.naturalWidth>0}");poster.evaluate("(i)=>i.decode()")
         expect(poster).to_be_visible()
         assert poster.evaluate("(i)=>i.naturalWidth>0 && getComputedStyle(i).visibility==='visible' && Number(getComputedStyle(i).opacity)>.9")
         # Verify the painted image, not only the loaded asset.
@@ -90,7 +90,7 @@ with sync_playwright() as p:
         with Image.open(pic) as im:assert max(ImageStat.Stat(im.convert("RGB")).stddev)>12,"Blank study viewport"
         lab.locator('[data-design-step="2"]').click()
         expect(lab.locator("[data-design-counter]")).to_have_text("03 / 05")
-        poster.evaluate("(i)=>i.decode()");expect(poster).to_be_visible()
+        page.wait_for_function("()=>{const im=document.querySelector('[data-study-poster]');return im.complete&&im.naturalWidth>0}");poster.evaluate("(i)=>i.decode()");expect(poster).to_be_visible()
         no_overflow()
         page.goto(base+"services/architecture/",wait_until="domcontentloaded")
         assert page.locator(".v21-service-credit strong").inner_text()=="Johana Ngeno University"

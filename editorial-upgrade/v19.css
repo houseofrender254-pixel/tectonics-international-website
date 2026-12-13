@@ -1,0 +1,19 @@
+
+/* V1.9: remove the dark philosophy highlight without altering typography or layout. */
+#chapter-03 .v16-durable,#chapter-03 .v16-philosophy-statement{background:transparent!important;box-shadow:none!important;color:#fff!important;border-radius:0!important}
+#chapter-03 .v16-philosophy-statement{padding:0!important}
+.v19-careers{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,6vw,80px);padding:clamp(65px,9vw,130px) var(--edge);background:var(--paper);color:var(--ink);scroll-margin-top:100px;border-top:1px solid #17191428}
+.v19-careers h2{font-size:clamp(45px,7vw,110px);font-weight:400;line-height:1;letter-spacing:-.06em;margin:20px 0 0}
+.v19-careers p{font-size:clamp(16px,1.5vw,20px);line-height:1.55;max-width:48ch;margin-bottom:22px}
+.v19-gesture-hint{font-size:11px;color:#bdd3c3;margin-left:auto}
+.v19-map-legend{display:flex;flex-wrap:wrap;gap:18px;border-top:1px solid #d4e9d32b;margin-top:19px;padding-top:15px;color:#d1e0d3;font-size:11px}
+.v19-map-legend span{display:flex;align-items:center;gap:8px}
+.v19-map-legend i{display:block;width:11px;height:11px;border-radius:50%}
+.v19-legend-country{background:#efdabd}.v19-legend-city{background:#fc6f00;box-shadow:0 0 10px #fc6f0066}.v19-legend-extra{border:1px solid #a4bbaa}
+.regional-atlas-v18 .rp-map-wrap{background:radial-gradient(ellipse at 60% 46%,#41695455,transparent 70%),repeating-linear-gradient(0deg,transparent 0 39px,#cde9ce0c 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,#cde9ce0c 39px 40px),#14271f}
+.regional-atlas-v18 .rp-map-wrap:fullscreen,.regional-atlas-v18 .rp-map-wrap.v19-expanded{background:#14271f;padding:clamp(12px,3vw,36px);overflow:auto;width:100%;height:100dvh;max-width:none;box-sizing:border-box;margin:0;border-radius:0}
+.regional-atlas-v18 .rp-map-wrap.v19-expanded{position:fixed;inset:0;z-index:10000}
+.regional-atlas-v18 .rp-map-wrap:fullscreen .rp-map,.regional-atlas-v18 .rp-map-wrap.v19-expanded .rp-map{max-height:calc(100dvh - 220px);min-height:180px}
+.atlas-locality-marker.is-selected .atlas-city-core{fill:#fff0d0;stroke:#fc6f00;stroke-width:3}
+.regional-atlas-v18 .rp-territory.is-selected{filter:drop-shadow(0 0 3px #fc6f00aa)}
+@media(max-width:760px){.v19-careers{grid-template-columns:1fr;gap:22px}.v19-gesture-hint{width:100%;margin:2px 0}.v19-map-legend{gap:10px}.atlas-camera button[data-v19-fullscreen],.atlas-camera button[data-v19-focus]{font-size:11px}}

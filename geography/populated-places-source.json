@@ -1,0 +1,7 @@
+{
+  "source": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.1/geojson/ne_10m_populated_places_simple.geojson",
+  "license": "Natural Earth public domain",
+  "source_sha256": "c7b8dbe8918f9b8bc2173bb343078d63d757a7f3d3663e7707e5e9ec4741f94f",
+  "vendored_sha256": "7546d773474195bc984dc504d0a009aeda9de340787f6401be8728c858f28e49",
+  "places": 7342
+}

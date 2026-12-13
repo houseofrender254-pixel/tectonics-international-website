@@ -1,4 +1,4 @@
-name: Validate and publish TECTONICS V1.9 to GitHub Pages
+name: Validate and publish TECTONICS V2.0 to GitHub Pages
 on:
   push:
     branches: [main, v1-8-regional-atlas]
@@ -11,6 +11,10 @@ on:
       - 'regional-upgrade/**'
       - 'atlas-upgrade/**'
       - 'editorial-upgrade/**'
+      - 'material-study/**'
+      - 'scripts/build-v20.py'
+      - 'scripts/render-v20.py'
+      - 'scripts/test-v20.py'
       - 'scripts/build-v19.py'
       - 'scripts/test-v19.py'
       - 'portfolio-evidence/**'
@@ -124,25 +128,29 @@ jobs:
           python scripts/build-v17.py
           python scripts/build-v18.py
           python scripts/build-v19.py
+          python scripts/build-v20.py
+          node --input-type=module --check < _site/assets/design-study/model.js
           node --check _site/motion.js
           python - <<'PY'
           import json,os
           from pathlib import Path
-          Path("_site/release.json").write_text(json.dumps({"version":"V1.9","commit":os.environ["GITHUB_SHA"]}))
+          Path("_site/release.json").write_text(json.dumps({"version":"V2.0","commit":os.environ["GITHUB_SHA"]}))
           PY
       - name: Real browser acceptance tests
         run: |
           python -m playwright install --with-deps chromium firefox webkit
+          python scripts/render-v20.py
           python scripts/test-v14.py
           python scripts/test-v15.py
           python scripts/test-v16.py
           python scripts/test-v17.py
           python scripts/test-v18.py
           python scripts/test-v19.py
+          python scripts/test-v20.py
       - name: Retain independently verifiable build
         uses: actions/upload-artifact@v4
         with:
-          name: tectonics-v1-9-verification
+          name: tectonics-v2-0-verification
           path: |
             release-verification.json
             v14-verification.json
@@ -159,6 +167,9 @@ jobs:
             v18-qa
             v19-verification.json
             v19-qa
+            v20-render-verification.json
+            v20-qa
+            _site/assets/design-study/stage-*.webp
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
@@ -189,7 +200,7 @@ jobs:
           for attempt in range(8):
               try:
                   release=json.loads(read("release.json?sha="+os.environ["GITHUB_SHA"]))
-                  assert release["commit"]==os.environ["GITHUB_SHA"] and release["version"]=="V1.9",release
+                  assert release["commit"]==os.environ["GITHUB_SHA"] and release["version"]=="V2.0",release
                   home=read("").decode()
                   gallery=read("gallery/").decode()
                   clients=read("clients/").decode()
@@ -233,6 +244,13 @@ jobs:
                   assert "data-v19-fullscreen" in home and "data-v19-focus" in home
                   assert 'id="careers"' in read("contact/").decode()
                   assert "as identified in the company profile" not in home
+                  assert "v20-study" in home and "data-study-launch" in home and "v16-diagram" not in home
+                  study=json.loads(read("assets/design-study/source.json"))
+                  assert len(study["rendered_stills"])==5
+                  assert hashlib.sha256(read("assets/design-study/model.js")).hexdigest()==study["model_sha256"]
+                  for frame in study["rendered_stills"]:
+                      assert hashlib.sha256(read("assets/design-study/"+frame["file"])).hexdigest()==frame["sha256"]
+                  print("LIVE MATERIAL STUDY VERIFIED:",len(study["rendered_stills"]),"rendered architectural stages")
                   print("LIVE VERIFIED:",base,"commit",release["commit"],"5 original photos and 4 original programme logos")
                   break
               except Exception as e:

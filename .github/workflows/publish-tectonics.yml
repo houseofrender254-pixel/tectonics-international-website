@@ -73,7 +73,8 @@ jobs:
                       u=urlsplit(v)
                       if u.scheme or u.netloc or not u.path: continue
                       path=unquote(u.path)
-                      resolved=(self.page.parent/path).resolve()
+                      prefix='/tectonics-international-website/'
+                      resolved=(dest/path[len(prefix):]).resolve() if path.startswith(prefix) else (self.page.parent/path).resolve()
                       self.count+=1
                       if not resolved.is_relative_to(dest) or not resolved.exists(): self.missing.append((str(self.page.relative_to(dest)),v))
           pages=list(dest.rglob("*.html"))

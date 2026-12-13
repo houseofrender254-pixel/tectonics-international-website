@@ -1,0 +1,13 @@
+{
+  "source_filename": "rendair-upscale-and-enhance-13-12-2026-b961f523.png",
+  "original_sha256": "714ca5bf3fa1af451923adc4dc26a8e4322a081d109bb125ce94866589372c06",
+  "original_bytes": 6423445,
+  "dimensions": [
+    2048,
+    1144
+  ],
+  "web_asset": "approved-aerial-2048.webp",
+  "web_sha256": "44dd114fe2a352273c86b925e9664bc12695a2c002ce6ad3a2440928184a6df2",
+  "web_bytes": 1216128,
+  "encoding": "WebP quality 95; no resizing, retouching or crop"
+}

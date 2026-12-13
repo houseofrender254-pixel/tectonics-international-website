@@ -1,13 +1,19 @@
-name: Validate and publish TECTONICS V1.6 to GitHub Pages
+name: Validate and publish TECTONICS V1.7 to GitHub Pages
 on:
   push:
-    branches: [main, v1-6-glass-intelligence]
+    branches: [main, v1-7-regional-footer]
     paths:
       - 'tectonics-v1-2-site.zip'
       - 'client-upgrade/**'
       - 'gallery-upgrade/**'
       - 'launch-upgrade/**'
       - 'glass-upgrade/**'
+      - 'regional-upgrade/**'
+      - 'geography/**'
+      - 'scripts/build-v17.py'
+      - 'scripts/test-v17.py'
+      - 'scripts/test-portfolio-sync.py'
+      - 'scripts/acceptance-v17.py'
       - 'assets/architecture-motion/**'
       - 'scripts/build-v16.py'
       - 'scripts/test-v16.py'
@@ -100,15 +106,18 @@ jobs:
           PY
       - name: Apply gallery, brand and client upgrade
         run: |
-          python -m pip install --quiet beautifulsoup4 Pillow playwright
+          python -m pip install --quiet beautifulsoup4 Pillow playwright shapely
           python scripts/build-v14.py
+          cp -a _site _site_v14_baseline
           python scripts/build-v15.py
           python scripts/build-v16.py
+          python scripts/test-portfolio-sync.py
+          python scripts/build-v17.py
           node --check _site/motion.js
           python - <<'PY'
           import json,os
           from pathlib import Path
-          Path("_site/release.json").write_text(json.dumps({"version":"V1.6","commit":os.environ["GITHUB_SHA"]}))
+          Path("_site/release.json").write_text(json.dumps({"version":"V1.7","commit":os.environ["GITHUB_SHA"]}))
           PY
       - name: Real browser acceptance tests
         run: |
@@ -116,10 +125,11 @@ jobs:
           python scripts/test-v14.py
           python scripts/test-v15.py
           python scripts/test-v16.py
+          python scripts/test-v17.py
       - name: Retain independently verifiable build
         uses: actions/upload-artifact@v4
         with:
-          name: tectonics-v1-6-verification
+          name: tectonics-v1-7-verification
           path: |
             release-verification.json
             v14-verification.json
@@ -128,6 +138,9 @@ jobs:
             v15-qa
             v16-verification.json
             v16-qa
+            v17-verification.json
+            v17-sync-verification.json
+            v17-qa
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
@@ -158,7 +171,7 @@ jobs:
           for attempt in range(8):
               try:
                   release=json.loads(read("release.json?sha="+os.environ["GITHUB_SHA"]))
-                  assert release["commit"]==os.environ["GITHUB_SHA"] and release["version"]=="V1.6",release
+                  assert release["commit"]==os.environ["GITHUB_SHA"] and release["version"]=="V1.7",release
                   home=read("").decode()
                   gallery=read("gallery/").decode()
                   clients=read("clients/").decode()
@@ -184,6 +197,14 @@ jobs:
                   assert exact["position"]==3 and exact["total"]==9
                   assert hashlib.sha256(read("assets/architecture-motion/university-4.webp")).hexdigest()==exact["sha256"]
                   assert "Chief Executive Officer (CEO)" in read("practice/").decode()
+                  assert "regional-presence-v17" in home and "v17-footer-glass" in home
+                  portfolio=json.loads(read("regional-portfolio.json"))
+                  assert len(portfolio["countries"])==6 and sum(c["count"] for c in portfolio["countries"])==portfolio["mapped_reference_groups"]
+                  assert all(c["code"] for c in portfolio["countries"])
+                  for country in portfolio["countries"]:
+                      for group in country["groups"]:
+                          assert len(group["records"])>0
+                          read(group["display"]["url"])
                   print("LIVE VERIFIED:",base,"commit",release["commit"],"5 original photos and 4 original programme logos")
                   break
               except Exception as e:

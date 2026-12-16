@@ -1,406 +1,54 @@
-name: Validate and publish TECTONICS V2.3.1 to GitHub Pages
+name: Test and publish Tectonics
 on:
   push:
-    branches: [main, v2-3-editorial-consolidation]
-    paths:
-      - 'tectonics-v1-2-site.zip'
-      - 'client-upgrade/**'
-      - 'gallery-upgrade/**'
-      - 'launch-upgrade/**'
-      - 'glass-upgrade/**'
-      - 'regional-upgrade/**'
-      - 'atlas-upgrade/**'
-      - 'editorial-upgrade/**'
-      - 'material-study/**'
-      - 'refinement-v21/**'
-      - 'tower-study/**'
-      - 'consolidation-v23/**'
-      - 'scripts/build-v23.py'
-      - 'scripts/test-v23.py'
-      - 'assets/home-hero/**'
-      - 'scripts/replace-home-hero.py'
-      - 'scripts/test-home-hero.py'
-      - 'scripts/build-v22.py'
-      - 'scripts/test-v22.py'
-      - 'assets/service-projects/**'
-      - 'scripts/build-v21.py'
-      - 'scripts/test-v21.py'
-      - 'scripts/build-v20.py'
-      - 'scripts/render-v20.py'
-      - 'scripts/test-v20.py'
-      - 'scripts/build-v19.py'
-      - 'scripts/test-v19.py'
-      - 'portfolio-evidence/**'
-      - 'scripts/enrich-portfolio-v18.py'
-      - 'scripts/build-v18.py'
-      - 'scripts/test-v18.py'
-      - 'geography/**'
-      - 'scripts/build-v17.py'
-      - 'scripts/test-v17.py'
-      - 'scripts/test-portfolio-sync.py'
-      - 'scripts/acceptance-v17.py'
-      - 'assets/architecture-motion/**'
-      - 'scripts/build-v16.py'
-      - 'scripts/test-v16.py'
-      - 'scripts/build-v15.py'
-      - 'scripts/test-v15.py'
-      - 'assets/company-gallery/**'
-      - 'scripts/build-v14.py'
-      - 'scripts/test-v14.py'
-      - 'assets/brand/reference-clients/**'
-      - '.github/workflows/publish-tectonics.yml'
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
 concurrency:
   group: pages-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: false
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 0
-      - name: Check scope of geographical index move
-        id: v231-scope
-        run: |
-          python - <<'PY'
-          import os,subprocess
-          changes=subprocess.check_output(["git","diff","--name-only","6a23197ce88d6e8d89964982d5d122adfa2eeee2","HEAD"],text=True).splitlines()
-          allowed={"consolidation-v23/move-geographical-index.py","consolidation-v23/geographical-index.js","consolidation-v23/geographical-index.css","consolidation-v23/test-geographical-index.py",".github/workflows/publish-tectonics.yml"}
-          with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write("isolated="+str(set(changes)<=allowed).lower()+"\n")
-          PY
-      - name: Retrieve verified V2.3 production artifact
-        if: steps.v231-scope.outputs.isolated == 'true'
-        id: v231-download
-        continue-on-error: true
-        uses: actions/download-artifact@v4
+      - uses: actions/setup-python@v5
         with:
-          name: github-pages
-          run-id: 49105026697
-          github-token: ${{ github.token }}
-          path: _v23_baseline
-      - name: Restore verified V2.3 production site
-        id: v231-base
-        if: steps.v231-download.outcome == 'success'
-        run: |
-          python - <<'PY'
-          import tarfile,pathlib,json
-          dest=pathlib.Path("_site").resolve();dest.mkdir()
-          with tarfile.open("_v23_baseline/artifact.tar") as t:
-              members=t.getmembers()
-              assert all((dest/m.name).resolve().is_relative_to(dest) and (m.isfile() or m.isdir()) for m in members)
-              t.extractall(dest,filter="data")
-          assert json.loads((dest/"release.json").read_text())=={"version":"V2.3","commit":"6a23197ce88d6e8d89964982d5d122adfa2eeee2"}
-          assert len(list(dest.rglob("*.html")))==127
-          PY
-      - name: Verify the V2.3 change scope
-        if: steps.v231-base.outcome != 'success'
-        id: scope
-        run: |
-          python - <<'PY'
-          import os,subprocess
-          base="26b7f878171f5e42e616ebe299b57161412dec83"
-          changes=subprocess.check_output(["git","diff","--name-only",base,"HEAD"],text=True).splitlines()
-          permitted={"scripts/build-v23.py","scripts/test-v23.py",".github/workflows/publish-tectonics.yml"}
-          isolated=all(x in permitted or x.startswith("consolidation-v23/") for x in changes)
-          with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write("isolated="+str(isolated).lower()+"\n")
-          print("Isolated editorial upgrade:",isolated,"changed paths:",changes)
-          PY
-      - name: Retrieve validated V2.2.1 production artifact
-        if: steps.v231-base.outcome != 'success' && steps.scope.outputs.isolated == 'true'
-        continue-on-error: true
-        id: baseline-download
-        uses: actions/download-artifact@v4
-        with:
-          name: github-pages
-          run-id: 49102462383
-          github-token: ${{ github.token }}
-          path: _validated-base
-      - name: Restore exact validated V2.2.1 production baseline
-        id: hero-base
-        if: steps.v231-base.outcome != 'success' && steps.baseline-download.outcome == 'success'
-        run: |
-          python - <<'PY'
-          import tarfile,pathlib,json
-          archive=pathlib.Path("_validated-base/artifact.tar")
-          assert archive.is_file()
-          dest=pathlib.Path("_site").resolve();dest.mkdir()
-          with tarfile.open(archive) as t:
-              members=t.getmembers()
-              assert all((dest/m.name).resolve().is_relative_to(dest) and (m.isfile() or m.isdir()) for m in members)
-              t.extractall(dest,filter="data")
-          release=json.loads((dest/"release.json").read_text())
-          assert release=={"version":"V2.2.1","commit":"26b7f878171f5e42e616ebe299b57161412dec83"},release
-          assert len(list(dest.rglob("*.html")))==122
-          assert "approved-aerial-2048.webp" in (dest/"index.html").read_text()
-          PY
-      - name: Verify base release and apply V1.3 client upgrade
-        if: steps.v231-base.outcome != 'success' && steps.hero-base.outcome != 'success'
-        run: |
-          echo '78e2eab436b8aad76eca1289ac2ced163a104c9cb23f8076b6ab8b27bf5cd8ba  tectonics-v1-2-site.zip' | sha256sum -c -
-          python - <<'PY'
-          import hashlib, json, re, shutil, zipfile
-          from html.parser import HTMLParser
-          from pathlib import Path
-          from urllib.parse import urlsplit, unquote
-          dest=Path("_site").resolve()
-          with zipfile.ZipFile("tectonics-v1-2-site.zip") as z:
-              assert len(z.infolist())==304 and z.testzip() is None
-              for entry in z.infolist():
-                  assert (dest/entry.filename).resolve().is_relative_to(dest)
-                  assert ((entry.external_attr>>16)&0o170000)!=0o120000
-              z.extractall(dest)
-          logos={
-              "client-boma.png":"037e3f7565397424b28a5abf0a6f1551fa4abb4945beeeff8e221a2aa14aa006",
-              "client-ministry.png":"33cb219c8efc3792846ed3a79e62b9d8e82f4dd29bd0f0a072eb1afcaf411d2f",
-              "client-ahb.png":"d11b1e9f523a58894188ce50a6546c648331e50b41c9cf8a714abfac2b400610",
-              "client-government.png":"bea0756dc8d1c209495056f8b3f4941eca411450be4fefd1765b79d3cc3605c4"
-          }
-          source=Path("assets/brand/reference-clients")
-          logo_dest=dest/"assets/brand/reference-clients"
-          logo_dest.mkdir(parents=True,exist_ok=True)
-          for name,digest in logos.items():
-              data=(source/name).read_bytes()
-              assert hashlib.sha256(data).hexdigest()==digest, name
-              (logo_dest/name).write_bytes(data)
-          shutil.copy2(source/"source-manifest.json",logo_dest/"source-manifest.json")
-          p=dest/"clients/index.html"
-          html=p.read_text(encoding="utf-8")
-          opening=Path("client-upgrade/opening.html").read_text(encoding="utf-8")
-          html,n=re.subn(r'(<main id="main">)<section class="route-hero">.*?</section>',lambda m:m.group(1)+opening,html,count=1,flags=re.S)
-          assert n==1
-          html=html.replace('<section class="editorial"><div class="section-label eyebrow">APPROVED ARCHIVE</div>','<section class="editorial client-archive"><div class="section-label eyebrow">COMPANY PROFILE ARCHIVE</div>',1)
-          html=html.replace('<h2 class="reveal">Selected project references</h2>','<h2 class="reveal">Additional project references</h2><p class="client-archive-note">Historical references from the company profile are presented separately from the four programme identities on the reference website. They do not establish current appointments or endorsements.</p>',1)
-          html=html.replace('<title>Selected organisations | TECTONICS INTERNATIONAL</title>','<title>Clients &amp; Public-Sector Programmes | TECTONICS INTERNATIONAL</title>',1)
-          html=html.replace('content="Architecture, planning, interior design and project management." name="description"','content="Explore selected client and public-sector programme identities, and Tectonics International’s historical project references." name="description"',1)
-          html=html.replace('<a class="navlink" href="../clients/index.html">','<a aria-current="page" class="navlink" href="../clients/index.html">',1)
-          assert html.count('data-client-file=')==8
-          p.write_text(html,encoding="utf-8")
-          for name,overlay in [("styles.css","client.css"),("motion.js","client.js")]:
-              with (dest/name).open("a",encoding="utf-8") as f:
-                  f.write("\n"+Path("client-upgrade",overlay).read_text(encoding="utf-8"))
-          assert (dest/"index.html").is_file() and (dest/".nojekyll").is_file()
-          class Audit(HTMLParser):
-              def __init__(self,page): super().__init__();self.page=page;self.count=0;self.missing=[]
-              def handle_starttag(self,tag,attrs):
-                  for k,v in attrs:
-                      if k not in ("href","src","data-full") or not v: continue
-                      u=urlsplit(v)
-                      if u.scheme or u.netloc or not u.path: continue
-                      path=unquote(u.path)
-                      prefix='/tectonics-international-website/'
-                      resolved=(dest/path[len(prefix):]).resolve() if path.startswith(prefix) else (self.page.parent/path).resolve()
-                      self.count+=1
-                      if not resolved.is_relative_to(dest) or not resolved.exists(): self.missing.append((str(self.page.relative_to(dest)),v))
-          pages=list(dest.rglob("*.html"))
-          assert len(pages)==121,len(pages)
-          count=0; missing=[]
-          for page in pages:
-              a=Audit(page);a.feed(page.read_text(encoding="utf-8"));count+=a.count;missing+=a.missing
-          assert not missing,missing[:15]
-          report={"version":"V1.3","html_pages":len(pages),"local_references":count,"missing_references":len(missing),"exact_logo_hashes_verified":len(logos)}
-          Path("release-verification.json").write_text(json.dumps(report,indent=2))
-          print(json.dumps(report,indent=2))
-          PY
-      - name: Apply gallery, brand and client upgrade
-        if: steps.v231-base.outcome != 'success' && steps.hero-base.outcome != 'success'
-        run: |
-          python -m pip install --quiet beautifulsoup4 Pillow playwright shapely
-          python scripts/build-v14.py
-          cp -a _site _site_v14_baseline
-          python scripts/build-v15.py
-          python scripts/build-v16.py
-          python scripts/enrich-portfolio-v18.py
-          python scripts/test-portfolio-sync.py
-          python scripts/build-v17.py
-          python scripts/build-v18.py
-          python scripts/build-v19.py
-          python scripts/build-v20.py
-          python scripts/build-v21.py
-          python scripts/build-v22.py
-          node --input-type=module --check < _site/assets/design-study/model.js
-          node --check _site/motion.js
-          python - <<'PY'
-          import json,os
-          from pathlib import Path
-          Path("_site/release.json").write_text(json.dumps({"version":"V2.2.1","commit":os.environ["GITHUB_SHA"]}))
-          PY
-      - name: Replace only the approved homepage image
-        if: steps.v231-base.outcome != 'success' && steps.hero-base.outcome != 'success'
-        run: |
-          python -m pip install --quiet Pillow beautifulsoup4 playwright
-          python scripts/replace-home-hero.py
-          python - <<'PY'
-          import json,os
-          from pathlib import Path
-          Path('_site/release.json').write_text(json.dumps({'version':'V2.2.1','commit':os.environ['GITHUB_SHA']}))
-          PY
-      - name: Real browser acceptance tests
-        if: steps.v231-base.outcome != 'success' && steps.hero-base.outcome != 'success'
-        run: |
+          python-version: '3.13'
+      - run: |
+          pip install -r requirements.txt
+          python tests/check.py
           python -m playwright install --with-deps chromium firefox webkit
-          python scripts/render-v20.py
-          python scripts/test-v22.py
-          python scripts/test-v14.py
-          python scripts/test-v15.py
-          python scripts/test-v16.py
-          python scripts/test-v17.py
-          python scripts/test-v18.py
-          python scripts/test-v19.py
-          python scripts/test-v20.py
-          python scripts/test-v21.py
-      - name: Verify new homepage image across desktop, tablet and mobile
-        if: steps.v231-base.outcome != 'success' && steps.hero-base.outcome != 'success'
-        run: |
-          python -m playwright install --with-deps chromium
-          python scripts/test-home-hero.py
-      - name: Consolidate the V2.3 architecture website
-        if: steps.v231-base.outcome != 'success'
-        run: |
-          python -m pip install --quiet Pillow beautifulsoup4 playwright
-          python scripts/build-v23.py
-          node --check _site/motion.js
-          python - <<'PY'
-          import json,os
-          from pathlib import Path
-          Path('_site/release.json').write_text(json.dumps({'version':'V2.3','commit':os.environ['GITHUB_SHA']}))
-          PY
-      - name: Verify final editorial site in real browsers
-        if: steps.v231-base.outcome != 'success'
-        run: |
-          python -m playwright install --with-deps chromium firefox webkit
-          python scripts/test-v23.py
-      - name: Move complete geographical index into its dedicated page
-        run: |
-          python -m pip install --quiet beautifulsoup4 playwright
-          python consolidation-v23/move-geographical-index.py
-          node --check _site/motion.js
-          python - <<'PY'
-          import json,os
-          from pathlib import Path
-          Path('_site/release.json').write_text(json.dumps({'version':'V2.3.1','commit':os.environ['GITHUB_SHA']}))
-          PY
-      - name: Verify atlas and geographical index in real browsers
-        run: |
-          python -m playwright install --with-deps chromium firefox webkit
-          python consolidation-v23/test-geographical-index.py
-      - name: Retain independently verifiable build
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: tectonics-v2-3-1-verification
-          path: |
-            release-verification.json
-            v14-verification.json
-            v14-qa
-            v15-launch-verification.json
-            v15-qa
-            v16-verification.json
-            v16-qa
-            v17-verification.json
-            v17-sync-verification.json
-            v17-qa
-            v18-location-enrichment.json
-            v18-verification.json
-            v18-qa
-            v19-verification.json
-            v19-qa
-            v20-render-verification.json
-            v20-qa
-            v21-verification.json
-            v21-qa
-            v22-qa
-            home-hero-verification.json
-            home-hero-qa
-            v23-verification.json
-            v23-qa
-            v231-verification.json
-            v231-qa
-            _site/assets/flagship/source.json
-            _site/assets/design-study/stage-*.webp
+          python tests/website.py
+          python tests/atlas.py
+      - name: Stamp deployment
+        run: printf '{"commit":"%s"}\n' "$GITHUB_SHA" > site/release.json
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: site
   deploy:
-    if: github.ref == 'refs/heads/main'
-    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify
     runs-on: ubuntu-latest
     permissions:
       pages: write
       id-token: write
     environment:
       name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
     steps:
-      - uses: actions/configure-pages@v5
-      - name: Deploy website
-        id: deployment
-        uses: actions/deploy-pages@v4
-
-      - name: Verify the deployed release and original media over HTTPS
+      - uses: actions/deploy-pages@v4
+        id: publish
+      - name: Verify live revision
+        env:
+          BASE: ${{ steps.publish.outputs.page_url }}
         run: |
-          python - <<'PY'
-          import urllib.request, json, hashlib, time, os
-          base="https://houseofrender254-pixel.github.io/tectonics-international-website/"
-          def read(path):
-              with urllib.request.urlopen(base+path,timeout=25) as r:
-                  assert r.status==200
-                  return r.read()
-          for attempt in range(8):
-              try:
-                  release=json.loads(read("release.json?sha="+os.environ["GITHUB_SHA"]))
-                  assert release["commit"]==os.environ["GITHUB_SHA"] and release["version"]=="V2.3.1",release
-                  home=read("").decode()
-                  gallery=read("gallery/").decode()
-                  clients=read("clients/").decode()
-                  atlas=read("atlas/").decode()
-                  study_html=read("design-intelligence/").decode()
-                  assert "color:#FC6F00" in home and "v23-region-preview" in home and "v23-intelligence-grid" in home
-                  assert "rp-directory" not in home and "v20-study" not in home
-                  assert "v23-full-atlas" in atlas and "rp-directory" not in atlas and "data-atlas-locality" in atlas
-                  index=read("geographical-index/").decode()
-                  assert "PORTFOLIO / GEOGRAPHICAL INDEX" in index and "data-geographical-index" in index and "rp-directory" in index
-                  assert "geographical-index/index.html" in atlas and "geographical-index/index.html" in read("projects/").decode()
-                  assert "tower-v22" in study_html and "data-tower-cinema" in study_html
-                  assert "company-gallery-v14" in gallery and "company-viewer" in gallery and "v23-client-page" in clients
-                  manifest=json.loads(read("assets/company-gallery/source-manifest.json"))
-                  for item in manifest["images"]:
-                      assert hashlib.sha256(read("assets/company-gallery/"+item["file"])).hexdigest()==item["sha256"]
-                  logos=json.loads(read("assets/brand/reference-clients/source-manifest.json"))
-                  for filename,item in logos["logos"].items():
-                      assert hashlib.sha256(read("assets/brand/reference-clients/"+filename)).hexdigest()==item["sha256"]
-                  hero=json.loads(read("assets/home-hero/source.json"))
-                  assert hashlib.sha256(read("assets/home-hero/"+hero["web_asset"])).hexdigest()==hero["web_sha256"]
-                  assert "approved-aerial-2048.webp" in home
-                  font=json.loads(read("assets/fonts/source.json"))
-                  for filename,digest in font["sha256"].items():
-                      assert hashlib.sha256(read("assets/fonts/"+filename)).hexdigest()==digest
-                  portfolio=json.loads(read("portfolio.json"))
-                  geo=json.loads(read("regional-portfolio.json"))
-                  assert portfolio["total"]==geo["portfolio_total_records"]==106 and geo["eligible_records"]==96
-                  assert geo["eligible_records"]+len(geo["unlocated_records"])==106
-                  for project in portfolio["records"]:read(project["url"])
-                  for slug in ("johana-ngeno-university","emurua-dikir-affordable-housing","marigat-affordable-housing"):
-                      assert slug in read("projects/").decode()
-                      assert "v23-case-study" in read("project/"+slug+"/").decode()
-                  assert "id=\"careers\"" in read("contact/").decode()
-                  assert "Official social links pending" not in home and "PREVIEW DISCLOSURE" not in read("privacy/").decode()
-                  exact=json.loads(read("assets/architecture-motion/source-manifest.json"))
-                  assert hashlib.sha256(read("assets/architecture-motion/university-4.webp")).hexdigest()==exact["sha256"]
-                  study=json.loads(read("assets/design-study/source.json"))
-                  assert hashlib.sha256(read("assets/design-study/model.js")).hexdigest()==study["model_sha256"]
-                  for frame in study["rendered_stills"]:assert hashlib.sha256(read("assets/design-study/"+frame["file"])).hexdigest()==frame["sha256"]
-                  service=json.loads(read("assets/service-projects/source.json"))
-                  for group in service.values():
-                      for image in group["images"]:
-                          assert hashlib.sha256(read("assets/service-projects/"+image["file"])).hexdigest()==image["sha256"]
-                  print("LIVE V2.3.1 VERIFIED:",base,release,portfolio["total"],"portfolio records;",geo["eligible_records"],"mapped")
-                  break
-              except Exception as e:
-                  print("Live check attempt",attempt+1,repr(e))
-                  if attempt==7: raise
-                  time.sleep(5)
-          PY
+          for attempt in {1..15}; do
+            if curl -fsSL "${BASE%/}/release.json?rev=$GITHUB_SHA" | grep -Fq "$GITHUB_SHA"; then exit 0; fi
+            sleep 6
+          done
+          exit 1

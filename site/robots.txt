@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Sitemap: https://houseofrender254-pixel.github.io/tectonics-international-website/sitemap.xml
+# GitHub Pages controls origin-level robots.txt. Page meta robots are authoritative for this project subpath.

@@ -1,0 +1,7 @@
+qa-*/
+v*-qa/
+__pycache__/
+.venv/
+.env*
+site/release.json
+*.zip

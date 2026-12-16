@@ -154,3 +154,5 @@ main [id]{scroll-margin-top:86px}
 .v23-specialist-page .v23-full-atlas,.v23-specialist-page #chapter-06{padding-top:105px}
 }
 @media(prefers-reduced-motion:reduce){.v23-project-card .card-media img{transition:none}}
+
+@media (min-width: 761px){.v23-home #chapter-02 .panel-copy h2{font-size:min(5.25vw,112px)}}

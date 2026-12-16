@@ -351,7 +351,17 @@ for i,v in enumerate(slides):
     tabs.append(frag(f'<button aria-pressed="{"true" if i==0 else "false"}" data-slide="{i}">{source_asset(v["src"],v["alt"],ROOT/"index.html")}<span>{i+1:02d} / {esc(v["title"])}</span></button>'))
 sw.select_one("[data-switch-data]").string=json.dumps(slides,ensure_ascii=False)
 settext(home.select_one("#chapter-04 .image-credit"),"Johana Ngeno University — campus architecture.")
-settext(home.select_one("#chapter-02 .panel-end span:last-child"),"Shelter Afrique — headquarters competition")
+practice=home.select_one("#chapter-02")
+first,second=practice.select("h2 .kinetic-line")
+settext(first,"From skyline")
+settext(second,"to street level.")
+settext(practice.select_one(".panel-copy p"),"A tower can change a skyline. The shade it casts can change how people use a street. Across East and Central Africa, Tectonics International brings architects, planners, interior designers and project managers together to shape both scales, from the first site visit to handover.")
+settext(practice.select_one(".panel-end span:last-child"),"Architectural visualisation — street view")
+tower="practice-towers.webp"
+shutil.copyfile(Path("consolidation-v23")/tower,ROOT/"assets"/tower)
+image=practice.select_one(".masked-image img")
+image.attrs.update(src="assets/"+tower,alt="A tree-lined street between towers and low stone buildings in warm light",width="1672",height="941")
+image.attrs.pop("srcset",None)
 # Keep the original orange wordmark, approved aerial image and sticky architecture.
 hero=home.select_one("#chapter-01 .hero-media img")
 original=ROOT/"assets/home-hero/approved-aerial-2048.webp"

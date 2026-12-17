@@ -6,7 +6,9 @@ const $=selector=>host.querySelector(selector);
 const box=$('.geo-screen'),surface=$('.geo-surface'),ink=$('.geo-ink'),ctx=ink.getContext('2d');
 const countries=$('[data-countries]'),towns=$('[data-places]'),readout=$('.geo-readout');
 const clamp=(x,min,max)=>Math.max(min,Math.min(max,x)),D=Math.PI/180;
-const quiet=()=>document.documentElement.classList.contains('reduced-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const preference=matchMedia('(prefers-reduced-motion: reduce)');
+const quiet=()=>document.documentElement.classList.contains('reduced-motion')||preference.matches;
+const wrap=x=>((x+180)%360+360)%360-180;
 const initial=[29,2,1,0,0];
 let [lon,lat,zoom,bearing,tilt]=initial;
 let w,h,ratio,radius,renderSurface,basis,queued,flight,visible=true;
@@ -78,15 +80,23 @@ function select(p,id,immediate=false){
  const scale=p.nation?({KEN:6,RWA:20,EGY:5,TZA:5,BWA:5,UGA:9})[p.country]:p.county==='Nairobi'?190:32;
  fly([p.x,p.y,scale,0,0],immediate);
 }
-function fly(target,immediate=false){
+function stopFlight(){
  cancelAnimationFrame(flight);
+ flight=0;
+ lastFrame=null;
+}
+function fly(target,immediate=false){
+ stopFlight();
+ // Follow the shortest arc even after a full revolution.
+ target=[lon+wrap(target[0]-lon),...target.slice(1)];
  const from=[lon,lat,zoom,bearing,tilt],start=performance.now();
  function step(now){
   const t=quiet()||immediate?1:clamp((now-start)/930,0,1);
   const u=t*t*(3-2*t);
   [lon,lat,zoom,bearing,tilt]=target.map((v,i)=>i===2?Math.exp(Math.log(from[i])*(1-u)+Math.log(v)*u):from[i]+(v-from[i])*u);
+  lon=wrap(lon);
+  flight=t<1?requestAnimationFrame(step):0;
   request();
-  if(t<1)flight=requestAnimationFrame(step);
  }
  step(start);
 }
@@ -122,7 +132,8 @@ function line(coords){
 }
 function path(data,fill,stroke,width){
  const range=Math.min(170,260/zoom);
- if(data.r<lon-range||data.l>lon+range||data.t>lat+range||data.b<lat-range)return;
+ if(data.t>lat+range||data.b<lat-range)return;
+ if(Math.abs(wrap(lon-(data.l+data.r)/2))>range+(data.r-data.l)/2)return;
  ctx.beginPath();let connect=false;
  for(const v of data.points){
   const [x,y,z]=project(v);
@@ -208,8 +219,8 @@ function paintLabels(){
   }
   if(pos){
    const [lx,ly,dir]=pos;used.push([lx,ly,bw,bh]);
-   el.style.left=Math.round(lx)+'px';el.style.top=Math.round(ly)+'px';
-   el.setAttribute('aria-pressed',String(sel));active.add(p);
+   el.style.left=lx+'px';el.style.top=ly+'px';
+   if(el.getAttribute('aria-pressed')!==String(sel))el.setAttribute('aria-pressed',String(sel));active.add(p);
    ctx.beginPath();ctx.moveTo(x,y);
    const end=lx+(dir<0?bw:0);
    ctx.lineTo(end-dir*9,ly+bh/2);ctx.lineTo(end,ly+bh/2);
@@ -217,7 +228,7 @@ function paintLabels(){
   }
   used.push([x-5,y-5,10,10]);const a={p,x,y,children:[]};anchors.push(a);hits.push(a);
  }
- for(const [p,el] of labels)el.hidden=!active.has(p);
+ for(const [p,el] of labels)if(el.hidden===active.has(p))el.hidden=!active.has(p);
  for(const {x,y,p,children} of anchors){
   const selected=p===current,cluster=children.length>0;
   const rad=selected?5:cluster?4:3;
@@ -228,7 +239,8 @@ function paintLabels(){
   const count=new Set([p,...children].flatMap(t=>t.ids)).size;
   const number=cluster?'+'+children.length:String(count);
   if(b.textContent!==number)b.textContent=number;
-  labels.get(p).title=cluster?'Zoom to separate '+[p,...children].map(a=>a.name).join(', '):p.name+' · '+count+' portfolio entries';
+  const title=cluster?'Zoom to separate '+[p,...children].map(a=>a.name).join(', '):p.name+' · '+count+' portfolio entries';
+  if(labels.get(p).title!==title)labels.get(p).title=title;
  }
  if(zoom>4){
   ctx.font='500 10px "Inter Variable",sans-serif';ctx.textAlign='center';
@@ -239,8 +251,57 @@ function paintLabels(){
   }
  }
 }
-function draw(){
- queued=0;if(!w||!h||!places.length)return;
+// Share the render queue with gestures and camera flights. Only animate visible pixels.
+const spin=node('button','');
+spin.type='button';
+spin.dataset.do='spin';
+$('.geo-tools').prepend(spin);
+let paused=false, optIn=false, onScreen=false, lastFrame=null;
+const pauseKey='tectonics-globe-paused';
+function restorePause(){
+ try{paused=sessionStorage.getItem(pauseKey)==='1'}catch{}
+ syncSpin();
+}
+function running(){return !paused&&(!quiet()||optIn)}
+function syncSpin(){
+ const label=running()?'Pause globe rotation':'Play globe rotation';
+ spin.title=label;
+ spin.setAttribute('aria-label',label);
+ spin.dataset.playing=String(running());
+ lastFrame=null;
+ request();
+}
+spin.onclick=()=>{
+ paused=running();
+ optIn=!paused&&quiet();
+ try{sessionStorage.setItem(pauseKey,paused?'1':'0')}catch{}
+ syncSpin();
+};
+let reduced=quiet();
+function motionChanged(){
+ if(reduced===quiet())return;
+ reduced=quiet();optIn=false;syncSpin();
+}
+preference.addEventListener('change',motionChanged);
+new MutationObserver(motionChanged).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+window.addEventListener('pageshow',restorePause);
+document.addEventListener('visibilitychange',syncSpin);
+new IntersectionObserver(([entry])=>{
+ onScreen=entry.isIntersecting;
+ lastFrame=null;
+ if(onScreen)request();
+}).observe(box);
+restorePause();
+
+function draw(now){
+ queued=0;if(!w||!h||!places.length||!visible)return;
+ if(onScreen&&!document.hidden&&running()&&!flight&&!fingers.size){
+  // Two degrees per second at overview, with finer drift at locality scales.
+  const dt=lastFrame===null?0:clamp(now-lastFrame,0,250);
+  lon=wrap(lon+dt*.002/Math.max(1,zoom*zoom));
+  lastFrame=now;
+  request();
+ }else lastFrame=null;
  basis=axes();ctx.clearRect(0,0,w,h);
  if(renderSurface)renderSurface(w,h,ratio,radius,basis,zoom,tilt);
  else software();
@@ -264,16 +325,17 @@ const fingers=new Map();
 let gap=0;
 function pan(dx,dy){
  const k=radius*zoom*D;
- lon=clamp(lon-(dx*Math.cos(bearing)+dy*Math.sin(bearing))/k,-48,98);
+ stopFlight();
+ lon=wrap(lon-(dx*Math.cos(bearing)+dy*Math.sin(bearing))/k);
  lat=clamp(lat+(dy*Math.cos(bearing)-dx*Math.sin(bearing))/k,-56,55);
  request();
 }
 function magnify(v){
- cancelAnimationFrame(flight);zoom=clamp(zoom*v,.8,640);request();
+ stopFlight();zoom=clamp(zoom*v,.8,640);request();
 }
 box.addEventListener('pointerdown',e=>{
  if(e.target.closest('button'))return;
- cancelAnimationFrame(flight);box.setPointerCapture(e.pointerId);
+ stopFlight();box.setPointerCapture(e.pointerId);
  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY,d:0});gap=0;
 });
 box.addEventListener('pointermove',e=>{
@@ -293,9 +355,9 @@ box.addEventListener('pointerup',e=>{
   const marker=hits.find(v=>Math.hypot(v.x+r.left-a.x,v.y+r.top-a.y)<16);
   if(marker)focusPoint(marker.p);
  }
- fingers.delete(e.pointerId);
+ fingers.delete(e.pointerId);request();
 });
-box.addEventListener('pointercancel',e=>fingers.delete(e.pointerId));
+box.addEventListener('pointercancel',e=>{fingers.delete(e.pointerId);request()});
 box.addEventListener('wheel',e=>{
  if(!host.classList.contains('full')&&!e.shiftKey&&document.activeElement!==box)return;
  e.preventDefault();magnify(Math.exp(-e.deltaY*.002));

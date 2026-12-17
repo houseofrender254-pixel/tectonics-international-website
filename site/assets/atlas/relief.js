@@ -7,7 +7,7 @@ uniform vec2 scaleXY;
 uniform sampler2D world,continental,regional,detail;
 uniform vec2 ready;
 varying vec3 normalView;
-varying vec2 coordinates;
+varying vec3 worldPosition;
 varying vec3 land;
 varying vec3 elevation;
 varying float edge;
@@ -24,7 +24,8 @@ void main(){
  vec3 sphere=basis*local;
  float lon=atan(sphere.x,sphere.z);
  float lat=asin(clamp(sphere.y,-.99999,.99999));
- coordinates=vec2(lon/6.28318530718+.5,.5-lat/3.14159265);
+ worldPosition=sphere;
+ vec2 coordinates=vec2(lon/6.28318530718+.5,.5-lat/3.14159265);
  land=texture2D(world,coordinates).rgb;
  vec2 merc=vec2(coordinates.x,.5-log(tan(.78539816339+.5*lat))/6.28318530718);
  vec3 h=sampleTile(continental,(merc*32.-vec2(13.,11.))/vec2(9.,10.),vec3(0.,.49,.49),1.);
@@ -40,12 +41,14 @@ const fragment = `
 uniform float zoom;
 uniform sampler2D world,forest;
 varying vec3 normalView;
-varying vec2 coordinates;
+varying vec3 worldPosition;
 varying vec3 land,elevation;
 varying float edge;
 void main(){
  if(edge<0.) discard;
  vec3 n=normalize(normalView);
+ vec3 pos=normalize(worldPosition);
+ vec2 coordinates=vec2(atan(pos.x,pos.z)/6.28318530718+.5,.5-asin(clamp(pos.y,-1.,1.))/3.14159265);
  vec3 ground=texture2D(world,coordinates).rgb;
  float landMask=smoothstep(.22,.84,ground.r);
  float z=max(n.z,0.);

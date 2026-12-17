@@ -23,6 +23,27 @@ with sync_playwright() as p:
         globe=page.locator("[data-globe]")
         labels=globe.locator(".geo-labels button:visible")
         expect(labels).to_have_count(6,timeout=15000)
+        spin=globe.locator("[data-do=spin]")
+        expect(spin).to_have_attribute("aria-label","Play globe rotation")
+        if engine=="chromium" and w in (390,1440):
+            page.emulate_media(reduced_motion="no-preference")
+            expect(spin).to_have_attribute("aria-label","Pause globe rotation")
+            label=labels.filter(has_text="Kenya")
+            def check_rotation(moving):
+                x=label.bounding_box()["x"]
+                if moving:
+                    page.wait_for_function("x=>Math.abs(document.querySelector('.geo-labels button[title^=Kenya]').getBoundingClientRect().x-x)>1",arg=x,timeout=10000)
+                else:
+                    page.wait_for_timeout(450)
+                    assert label.bounding_box()["x"]==x
+            check_rotation(True)
+            spin.click()
+            check_rotation(False)
+            spin.press("Enter")
+            check_rotation(True)
+            page.emulate_media(reduced_motion="reduce")
+            expect(spin).to_have_attribute("aria-label","Play globe rotation")
+            check_rotation(False)
         assert globe.locator("[data-places] option").count()==32
         labels.filter(has_text="Kenya").click()
         expect(globe.locator("[data-countries]")).to_have_value("Kenya")

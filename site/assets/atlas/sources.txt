@@ -1,0 +1,38 @@
+TECTONICS INTERNATIONAL    /    REGIONAL PRESENCE
+Map credits and scope
+
+The practice portfolio and Tectonics International revised corporate profile (sections 5.10–5.20) establish the project names and locations. Portfolio entries may refer to the same commission and may include competitions. No awards, completion dates or parcel coordinates are inferred.
+
+Place references
+Country and city label positions, international outlines, inland water and river vectors are from Natural Earth (public domain, 1:50m and 1:10m), simplified for display.
+https://www.naturalearthdata.com/
+Kenyan localities use GeoNames data (CC BY 4.0), selected and associated with project records. Reference IDs are recorded in places.json.
+https://download.geonames.org/export/dump/KE.zip
+https://creativecommons.org/licenses/by/4.0/
+Upper Hill is an area reference from © OpenStreetMap contributors, node 5380579643, ODbL 1.0.
+https://www.openstreetmap.org/node/5380579643
+Emurua Dikirr uses the sub-county reference from OpenAdminData, KE033178.
+https://openadmindata.org/ke/subcounties/emurua-dikirr-ke033178/
+The Athlone Hospital entry uses Lobatse. Gaborone is not plotted as a second hospital site. Yatta has multiple possible matches and remains in the multi-location project description. Kautha is shown at Mwingi level. Place and administrative labels are not evidence of a site survey.
+
+First-level boundaries
+Runfola et al. (2020), geoBoundaries, PLOS ONE, https://doi.org/10.1371/journal.pone.0231866
+https://www.geoboundaries.org/   https://github.com/wmgeolab/geoBoundaries/tree/main/releaseData/gbOpen
+Simplified outlines with approximate internal text anchors are available here as separate machine-readable layers. These layers retain their source licences.
+KEN.json  Kenya 2020, RCMRD GeoPortal / Africa GeoPortal, public domain
+RWA.json  Rwanda 2020, The Rwanda Geo Portal, CC BY 4.0
+BWA.json  Botswana 2017, OpenStreetMap / Wambacher, CC BY-SA 2.0
+EGY.json  Egypt 2017, TZA.json Tanzania 2015, UGA.json Uganda 2017, OpenStreetMap / Wambacher, ODbL 1.0
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+https://creativecommons.org/licenses/by-sa/2.0/
+
+Terrain and vegetation
+Mapzen terrain tiles, redrawn as elevation and hillshade textures. Global GMTED2010 and SRTM from USGS. ETOPO1 from NOAA. European data from EU-DEM funded by the EU under Copernicus. Source notices at https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+https://registry.opendata.aws/terrain-tiles/
+Continental, regional and local layers use tile zooms 5, 8 and 10. Relief is vertically exaggerated. Resolution is highest in central Kenya. Land tone uses the three.js earth_atmos_2048 texture by way of the three.js examples collection.
+Forest shading uses classes 0–4 from NASA EOSDIS GIBS, MODIS Combined L3 IGBP annual land cover, 2024. Generalised to a regional texture covering 18–45° E, 36° S–36° N. This is indicative cover, not a forest boundary or a current condition assessment.
+https://www.earthdata.nasa.gov/eosdis/science-system-description/eosdis-components/gibs
+https://gibs.earthdata.nasa.gov/colormaps/v1.3/MODIS_IGBP_Land_Cover_Type.xml
+
+The globe uses Three.js, MIT licence, distributed in ../design-study/vendor/.

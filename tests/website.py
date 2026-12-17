@@ -65,6 +65,15 @@ with sync_playwright() as p:
                 expect(button).to_have_attribute("aria-pressed","true")
                 assert page.locator("#chapter-01 .hero-media img").last.evaluate("im=>im.complete && im.naturalWidth>0")
             no_overflow()
+        works=page.locator("#chapter-05")
+        works.scroll_into_view_if_needed()
+        assert works.locator(".switch-tabs").count()==0
+        for name in ["Emurua Dikirr Affordable Housing","Marigat Affordable Housing","Shelter Afrique headquarters","Johana Ngeno University"]:
+            works.locator("[data-next]").click()
+            expect(works.locator("[data-title]")).to_have_text(name)
+            assert works.locator(".featured-media img").last.evaluate("e=>e.naturalWidth>0")
+            no_overflow()
+        assert page.locator("footer .closing-brand span").last.evaluate("el=>getComputedStyle(el).color")=="rgb(252, 111, 0)"
         page.locator("#regional-presence").scroll_into_view_if_needed()
         expect(page.locator("#chapter-name")).to_have_text("Regional presence")
         page.locator("#regional-presence a.round-link").click()

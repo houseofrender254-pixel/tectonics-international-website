@@ -23,3 +23,12 @@ for p in pages:
 assert not errors,errors[:10]
 for p in root.rglob("*.json"):json.loads(p.read_text(encoding="utf8"))
 print(len(pages),"pages,",refs,"local links and resources validated")
+
+places=json.loads((root/'assets/atlas/places.json').read_text())
+data=json.loads((root/'portfolio.json').read_text())['records']
+mapped={p["id"] for p in data if p.get('country')}
+assert len(mapped)==96 and mapped=={i for p in places for i in p['ids']}
+for p in data:
+    doc=(root/p['url']).read_text(encoding='utf8')
+    assert ('?project='+p['id']+'#project-globe' in doc)==(p['id'] in mapped)
+    if p.get("image"):assert (root/p["image"]).is_file()

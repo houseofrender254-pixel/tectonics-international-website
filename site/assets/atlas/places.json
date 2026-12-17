@@ -1,0 +1,631 @@
+[
+ {
+  "name": "Uganda",
+  "country": "UGA",
+  "x": 32.948555,
+  "y": 1.972589,
+  "ids": [
+   "bugala-study-centre-uganda-17f40"
+  ],
+  "source": "Natural Earth · country label",
+  "precision": "Country",
+  "county": "",
+  "city": ""
+ },
+ {
+  "name": "Tanzania",
+  "country": "TZA",
+  "x": 34.959183,
+  "y": -6.051866,
+  "ids": [
+   "kenya-high-commission-dar-es-salaam-tanzania-proposed-chancery-and-high-com-418bc",
+   "tanzanian-parliament-dodoma-open-competition-c1ae2"
+  ],
+  "source": "Natural Earth · country label",
+  "precision": "Country",
+  "county": "",
+  "city": ""
+ },
+ {
+  "name": "Rwanda",
+  "country": "RWA",
+  "x": 30.103894,
+  "y": -1.897196,
+  "ids": [
+   "kigali-apartments",
+   "soras-apartments-for-geninno-sari-rwanda-a7265",
+   "office-development-for-geninno-sari-kigali-rwanda-d438d",
+   "office-development-for-mr-mark-rugenero-kigali-rwanda-0f506",
+   "alexis-hotel-kigali-rwanda-a797f",
+   "world-bank-imf-adb-headquarters-kigali-rwanda-beb5f",
+   "300-housing-units-for-social-security-fund-kigali-rwanda-e7be7",
+   "50-executive-apartments-for-social-security-fund-kigali-rwanda-aa80e",
+   "jail-club-vip-club-for-rwanda-government-kigali-rwanda-e643e",
+   "world-bank-imf-adb-headquarters-kigali-rwanda-competition-7aeac",
+   "macs-office-development-kigali-rwanda-59eb8",
+   "office-block-for-genimmo-kigali-rwanda-44a94",
+   "tv-station-kigali-rwanda-1f40e",
+   "alexis-hotel-for-genimmo-kigali-rwanda-e6d55"
+  ],
+  "source": "Natural Earth · country label",
+  "precision": "Country",
+  "county": "",
+  "city": ""
+ },
+ {
+  "name": "Kenya",
+  "country": "KEN",
+  "x": 37.907632,
+  "y": 0.549043,
+  "ids": [
+   "shelter-afrique",
+   "university-of-nairobi",
+   "kenyatta-university-faculty-of-science-botany-zoology-chemistry-physics-mat-618e9",
+   "kenyatta-university-shopping-centre-extensions-supermarket-cafeteria-takeaw-a8f87",
+   "kenyatta-university-conversion-and-extension-of-two-staff-houses-into-guest-13ac3",
+   "kenyatta-university-outdoor-performance-theatre-stage-main-library-tuition--ed76f",
+   "university-of-nairobi-8-4-4-lecture-theatre-and-offices-extension-to-gandhi-47829",
+   "egerton-university-njoro-campus-faculty-of-education-and-human-resources-fa-70f6d",
+   "maseno-university-faculty-of-science-botany-zoology-chemistry-physics-mathe-c43a5",
+   "missionary-corner-stone-eldoret-30de3",
+   "extensions-to-hospital-hill-high-school-3d70d",
+   "extensions-to-aga-khan-primary-school-nairobi-62846",
+   "security-housing-for-the-vice-president-in-karen-yatta-and-tseikuru-d0171",
+   "nigerian-high-commissioner-s-residence-loresho-nairobi-d655f",
+   "proposed-residential-development-in-garden-estate-nairobi-a2f01",
+   "national-social-security-fund-100-low-cost-housing-units-machakos-phase-1-c7733",
+   "national-social-security-fund-rehabilitation-and-completion-of-hazina-estat-2be77",
+   "kenyatta-national-hospital-rehabilitation-of-registrar-s-flats-sisters-flat-f965c",
+   "proposed-centre-for-african-family-studies-upper-hill-c5f5a",
+   "shelter-afrique-headquarters-building-upper-hill-nairobi-4e3fe",
+   "kenya-pipeline-company-ltd-shippers-offices-nakuru-4c1b0",
+   "k-i-c-c-bf708",
+   "muli-house-shopping-mall-kitui-b8e90",
+   "national-social-security-fund-refurbishment-to-view-park-towers-nairobi-the-53344",
+   "kitui-county-assembly-4fc90",
+   "upgrading-and-rehabilitation-to-embu-provincial-hospital-a33ce",
+   "national-blood-transfusion-centre-kisumu-8c719",
+   "jomo-kenyatta-university-health-centre-full-institution-wording-to-be-confi-bfcd6",
+   "histopathology-laboratory-at-kenyatta-national-hospital-74000",
+   "kenyatta-national-hospital-nairobi-private-wing-theatres-wards-and-cafeteri-512c1",
+   "general-motors-ltd-showrooms-accessories-stores-and-offices-nairobi-e5fbf",
+   "proposed-kaa-airport-transit-hotel-at-jomo-kenyatta-international-airport-abe42",
+   "kasarani-sports-view-hotel-master-plan-hotel-kitchen-and-conference-rooms-7cfb7",
+   "village-inn-kiambu-master-plan-for-hotel-and-conference-facilities-extensio-fca95",
+   "central-bank-of-kenya-modernization-of-furniture-and-creation-of-workstatio-28b14",
+   "kenya-commercial-bank-limited-proposed-refurbishment-of-naivasha-branch-175d3",
+   "kenya-commercial-bank-limited-proposed-construction-of-bomet-branch-b2e58",
+   "kenya-commercial-bank-limited-proposed-construction-of-mwingi-branch-00246",
+   "kenya-commercial-bank-limited-proposed-construction-of-juja-branch-dad51",
+   "new-ministry-centre-for-nairobi-baptist-church-94ea1",
+   "jubilee-pastoral-centre-nairobi-for-kenya-episcopal-f8d1b",
+   "nairobi-baptist-church-extensions-new-sanctuary-and-car-park-77caf",
+   "muli-shopping-mall-kitui-for-hon-david-musila-95db4",
+   "jubilee-shopping-centre-nairobi-for-kenya-episcopal-conference-centre-55909",
+   "nhif-multi-storey-car-park-capital-hill-88065",
+   "mae-development-runda-nairobi-luxury-housing-members-club-and-golf-course-f-85f41",
+   "kenya-tourists-development-authority-hotel-kitale-honorary-mention-c66ca",
+   "public-service-club-nairobi-limited-competition-2251f",
+   "shelter-afrique-headquarters-nairobi-open-international-competition-3b6db",
+   "office-park-upper-hill-nairobi-03d4b",
+   "kirinyaga-co-operative-bank-and-offices-e524f",
+   "co-operative-bank-juja-branch-9f33e",
+   "co-operative-bank-litein-branch-c5cdd",
+   "muli-mall-kitui-e2a54",
+   "nhif-multi-storey-car-park-upper-hill-nairobi-f9a3e",
+   "great-jubilee-centre-karen-9ae3e",
+   "kiambu-dairy-and-pyrethrum-co-operative-union-f0500",
+   "kitui-county-assembly-kitui-8a0b2",
+   "nyali-hotel-044d3",
+   "laico-regency-interior-design-f1b33",
+   "kenyatta-national-hospital-renovation-alteration-and-extension-of-private-w-29651",
+   "national-centre-for-early-childhood-education-85048",
+   "kibondeni-college-of-professional-formation-phase-1-db212",
+   "nairobi-baptist-church-new-ministry-centre-2f9a2",
+   "fgck-mwingi-sanctuary-f292b",
+   "ipc-kautha-mwingi-2cc39",
+   "aic-matanyani-sanctuary-a7eeb",
+   "nigerian-high-commissioner-s-residence-fd0b2",
+   "residential-development-vipingo-0bd86",
+   "residential-development-eldoret-dffc5",
+   "hon-m-s-regina-ndambuki-s-karen-residence-e2650",
+   "johana-ngeno-university",
+   "emurua-dikir-affordable-housing",
+   "marigat-affordable-housing"
+  ],
+  "source": "Natural Earth · country label",
+  "precision": "Country",
+  "county": "",
+  "city": ""
+ },
+ {
+  "name": "Egypt",
+  "country": "EGY",
+  "x": 29.445837,
+  "y": 26.186173,
+  "ids": [
+   "african-export-import-bank-headquarters-cairo-egypt-165aa",
+   "african-export-import-bank-headquarters-cairo-egypt-competition-d0b03"
+  ],
+  "source": "Natural Earth · country label",
+  "precision": "Country",
+  "county": "",
+  "city": ""
+ },
+ {
+  "name": "Botswana",
+  "country": "BWA",
+  "x": 24.179216,
+  "y": -22.102634,
+  "ids": [
+   "upgrading-athlone-hospital-at-lobatse-gaborone-9fc02",
+   "botswana-ministry-of-health-headquarters-income-tax-and-attorney-general-de-b48a4",
+   "college-of-technical-vocational-education-botswana-d1bca"
+  ],
+  "source": "Natural Earth · country label",
+  "precision": "Country",
+  "county": "",
+  "city": ""
+ },
+ {
+  "name": "Cairo",
+  "country": "EGY",
+  "x": 31.248022,
+  "y": 30.051906,
+  "ids": [
+   "african-export-import-bank-headquarters-cairo-egypt-165aa",
+   "african-export-import-bank-headquarters-cairo-egypt-competition-d0b03"
+  ],
+  "source": "Natural Earth · populated places",
+  "precision": "City / town",
+  "county": "",
+  "city": ""
+ },
+ {
+  "name": "Eldoret",
+  "country": "KEN",
+  "x": 35.269981,
+  "y": 0.520006,
+  "ids": [
+   "missionary-corner-stone-eldoret-30de3",
+   "residential-development-eldoret-dffc5"
+  ],
+  "source": "Natural Earth · populated places",
+  "precision": "City / town",
+  "county": "Uasin Gishu",
+  "city": ""
+ },
+ {
+  "name": "Embu",
+  "country": "KEN",
+  "x": 37.450003,
+  "y": -0.519569,
+  "ids": [
+   "upgrading-and-rehabilitation-to-embu-provincial-hospital-a33ce"
+  ],
+  "source": "Natural Earth · populated places",
+  "precision": "City / town",
+  "county": "Embu",
+  "city": ""
+ },
+ {
+  "name": "Kisumu",
+  "country": "KEN",
+  "x": 34.750013,
+  "y": -0.090035,
+  "ids": [
+   "national-blood-transfusion-centre-kisumu-8c719"
+  ],
+  "source": "Natural Earth · populated places",
+  "precision": "City / town",
+  "county": "Kisumu",
+  "city": ""
+ },
+ {
+  "name": "Kitale",
+  "country": "KEN",
+  "x": 34.989947,
+  "y": 1.030466,
+  "ids": [
+   "kenya-tourists-development-authority-hotel-kitale-honorary-mention-c66ca"
+  ],
+  "source": "Natural Earth · populated places",
+  "precision": "City / town",
+  "county": "Trans Nzoia",
+  "city": ""
+ },
+ {
+  "name": "Machakos",
+  "country": "KEN",
+  "x": 37.259989,
+  "y": -1.509535,
+  "ids": [
+   "national-social-security-fund-100-low-cost-housing-units-machakos-phase-1-c7733"
+  ],
+  "source": "Natural Earth · populated places",
+  "precision": "City / town",
+  "county": "Machakos",
+  "city": ""
+ },
+ {
+  "name": "Mwingi",
+  "country": "KEN",
+  "x": 38.070017,
+  "y": -0.92957,
+  "ids": [
+   "kenya-commercial-bank-limited-proposed-construction-of-mwingi-branch-00246",
+   "fgck-mwingi-sanctuary-f292b",
+   "ipc-kautha-mwingi-2cc39"
+  ],
+  "source": "Natural Earth · populated places",
+  "precision": "City / town",
+  "county": "Kitui",
+  "city": ""
+ },
+ {
+  "name": "Nairobi",
+  "country": "KEN",
+  "x": 36.814711,
+  "y": -1.281401,
+  "ids": [
+   "shelter-afrique",
+   "university-of-nairobi",
+   "university-of-nairobi-8-4-4-lecture-theatre-and-offices-extension-to-gandhi-47829",
+   "extensions-to-hospital-hill-high-school-3d70d",
+   "extensions-to-aga-khan-primary-school-nairobi-62846",
+   "nigerian-high-commissioner-s-residence-loresho-nairobi-d655f",
+   "proposed-residential-development-in-garden-estate-nairobi-a2f01",
+   "national-social-security-fund-rehabilitation-and-completion-of-hazina-estat-2be77",
+   "proposed-centre-for-african-family-studies-upper-hill-c5f5a",
+   "shelter-afrique-headquarters-building-upper-hill-nairobi-4e3fe",
+   "k-i-c-c-bf708",
+   "national-social-security-fund-refurbishment-to-view-park-towers-nairobi-the-53344",
+   "kenyatta-national-hospital-nairobi-private-wing-theatres-wards-and-cafeteri-512c1",
+   "general-motors-ltd-showrooms-accessories-stores-and-offices-nairobi-e5fbf",
+   "new-ministry-centre-for-nairobi-baptist-church-94ea1",
+   "jubilee-pastoral-centre-nairobi-for-kenya-episcopal-f8d1b",
+   "nairobi-baptist-church-extensions-new-sanctuary-and-car-park-77caf",
+   "jubilee-shopping-centre-nairobi-for-kenya-episcopal-conference-centre-55909",
+   "nhif-multi-storey-car-park-capital-hill-88065",
+   "mae-development-runda-nairobi-luxury-housing-members-club-and-golf-course-f-85f41",
+   "public-service-club-nairobi-limited-competition-2251f",
+   "shelter-afrique-headquarters-nairobi-open-international-competition-3b6db",
+   "office-park-upper-hill-nairobi-03d4b",
+   "nhif-multi-storey-car-park-upper-hill-nairobi-f9a3e",
+   "laico-regency-interior-design-f1b33",
+   "kibondeni-college-of-professional-formation-phase-1-db212",
+   "nairobi-baptist-church-new-ministry-centre-2f9a2",
+   "nigerian-high-commissioner-s-residence-fd0b2",
+   "kenyatta-national-hospital-rehabilitation-of-registrar-s-flats-sisters-flat-f965c",
+   "histopathology-laboratory-at-kenyatta-national-hospital-74000",
+   "kenyatta-national-hospital-renovation-alteration-and-extension-of-private-w-29651"
+  ],
+  "source": "Natural Earth · populated places",
+  "precision": "City / town",
+  "county": "Nairobi",
+  "city": ""
+ },
+ {
+  "name": "Naivasha",
+  "country": "KEN",
+  "x": 36.429962,
+  "y": -0.709583,
+  "ids": [
+   "kenya-commercial-bank-limited-proposed-refurbishment-of-naivasha-branch-175d3"
+  ],
+  "source": "Natural Earth · populated places",
+  "precision": "City / town",
+  "county": "Nakuru",
+  "city": ""
+ },
+ {
+  "name": "Nakuru",
+  "country": "KEN",
+  "x": 36.069984,
+  "y": -0.279997,
+  "ids": [
+   "kenya-pipeline-company-ltd-shippers-offices-nakuru-4c1b0"
+  ],
+  "source": "Natural Earth · populated places",
+  "precision": "City / town",
+  "county": "Nakuru",
+  "city": ""
+ },
+ {
+  "name": "Kigali",
+  "country": "RWA",
+  "x": 30.058586,
+  "y": -1.951644,
+  "ids": [
+   "kigali-apartments",
+   "office-development-for-geninno-sari-kigali-rwanda-d438d",
+   "office-development-for-mr-mark-rugenero-kigali-rwanda-0f506",
+   "alexis-hotel-kigali-rwanda-a797f",
+   "world-bank-imf-adb-headquarters-kigali-rwanda-beb5f",
+   "300-housing-units-for-social-security-fund-kigali-rwanda-e7be7",
+   "50-executive-apartments-for-social-security-fund-kigali-rwanda-aa80e",
+   "jail-club-vip-club-for-rwanda-government-kigali-rwanda-e643e",
+   "world-bank-imf-adb-headquarters-kigali-rwanda-competition-7aeac",
+   "macs-office-development-kigali-rwanda-59eb8",
+   "office-block-for-genimmo-kigali-rwanda-44a94",
+   "tv-station-kigali-rwanda-1f40e",
+   "alexis-hotel-for-genimmo-kigali-rwanda-e6d55"
+  ],
+  "source": "Natural Earth · populated places",
+  "precision": "City / town",
+  "county": "",
+  "city": ""
+ },
+ {
+  "name": "Dar es Salaam",
+  "country": "TZA",
+  "x": 39.266396,
+  "y": -6.798067,
+  "ids": [
+   "kenya-high-commission-dar-es-salaam-tanzania-proposed-chancery-and-high-com-418bc"
+  ],
+  "source": "Natural Earth · populated places",
+  "precision": "City / town",
+  "county": "",
+  "city": ""
+ },
+ {
+  "name": "Dodoma",
+  "country": "TZA",
+  "x": 35.750004,
+  "y": -6.183306,
+  "ids": [
+   "tanzanian-parliament-dodoma-open-competition-c1ae2"
+  ],
+  "source": "Natural Earth · populated places",
+  "precision": "City / town",
+  "county": "",
+  "city": ""
+ },
+ {
+  "name": "Njoro",
+  "country": "KEN",
+  "x": 35.94445,
+  "y": -0.33024,
+  "ids": [
+   "egerton-university-njoro-campus-faculty-of-education-and-human-resources-fa-70f6d"
+  ],
+  "source": "GeoNames · 183334",
+  "precision": "Locality",
+  "county": "Nakuru",
+  "city": ""
+ },
+ {
+  "name": "Marigat",
+  "country": "KEN",
+  "x": 35.98638,
+  "y": 0.47119,
+  "ids": [
+   "marigat-affordable-housing"
+  ],
+  "source": "GeoNames · 187641",
+  "precision": "Locality",
+  "county": "Baringo",
+  "city": ""
+ },
+ {
+  "name": "Vipingo",
+  "country": "KEN",
+  "x": 39.81282,
+  "y": -3.81466,
+  "ids": [
+   "residential-development-vipingo-0bd86"
+  ],
+  "source": "GeoNames · 178543",
+  "precision": "Locality",
+  "county": "Kilifi",
+  "city": ""
+ },
+ {
+  "name": "Tseikuru",
+  "country": "KEN",
+  "x": 38.217,
+  "y": -0.30752,
+  "ids": [
+   "security-housing-for-the-vice-president-in-karen-yatta-and-tseikuru-d0171"
+  ],
+  "source": "GeoNames · 179045",
+  "precision": "Locality",
+  "county": "Kitui",
+  "city": ""
+ },
+ {
+  "name": "Litein",
+  "country": "KEN",
+  "x": 35.18969,
+  "y": -0.58249,
+  "ids": [
+   "co-operative-bank-litein-branch-c5cdd"
+  ],
+  "source": "GeoNames · 189367",
+  "precision": "Locality",
+  "county": "Kericho",
+  "city": ""
+ },
+ {
+  "name": "Kitui",
+  "country": "KEN",
+  "x": 38.01055,
+  "y": -1.36696,
+  "ids": [
+   "muli-house-shopping-mall-kitui-b8e90",
+   "kitui-county-assembly-4fc90",
+   "muli-shopping-mall-kitui-for-hon-david-musila-95db4",
+   "muli-mall-kitui-e2a54",
+   "kitui-county-assembly-kitui-8a0b2"
+  ],
+  "source": "GeoNames · 191038",
+  "precision": "Locality",
+  "county": "Kitui",
+  "city": ""
+ },
+ {
+  "name": "Kiambu",
+  "country": "KEN",
+  "x": 36.83556,
+  "y": -1.17139,
+  "ids": [
+   "village-inn-kiambu-master-plan-for-hotel-and-conference-facilities-extensio-fca95"
+  ],
+  "source": "GeoNames · 192710",
+  "precision": "Locality",
+  "county": "Kiambu",
+  "city": ""
+ },
+ {
+  "name": "Garden Estate",
+  "country": "KEN",
+  "x": 36.86667,
+  "y": -1.23333,
+  "ids": [
+   "proposed-residential-development-in-garden-estate-nairobi-a2f01"
+  ],
+  "source": "GeoNames · 197763",
+  "precision": "Area",
+  "county": "Nairobi",
+  "city": "Nairobi"
+ },
+ {
+  "name": "Bomet",
+  "country": "KEN",
+  "x": 35.34156,
+  "y": -0.78129,
+  "ids": [
+   "kenya-commercial-bank-limited-proposed-construction-of-bomet-branch-b2e58"
+  ],
+  "source": "GeoNames · 200308",
+  "precision": "Locality",
+  "county": "Bomet",
+  "city": ""
+ },
+ {
+  "name": "Jomo Kenyatta International Airport",
+  "country": "KEN",
+  "x": 36.92505,
+  "y": -1.3303,
+  "ids": [
+   "proposed-kaa-airport-transit-hotel-at-jomo-kenyatta-international-airport-abe42"
+  ],
+  "source": "GeoNames · 6297307",
+  "precision": "Area",
+  "county": "Nairobi",
+  "city": "Nairobi"
+ },
+ {
+  "name": "Juja",
+  "country": "KEN",
+  "x": 37.0132,
+  "y": -1.10148,
+  "ids": [
+   "kenya-commercial-bank-limited-proposed-construction-of-juja-branch-dad51",
+   "co-operative-bank-juja-branch-9f33e"
+  ],
+  "source": "GeoNames · 8299780",
+  "precision": "Locality",
+  "county": "Kiambu",
+  "city": ""
+ },
+ {
+  "name": "Runda",
+  "country": "KEN",
+  "x": 36.80383,
+  "y": -1.21276,
+  "ids": [
+   "mae-development-runda-nairobi-luxury-housing-members-club-and-golf-course-f-85f41"
+  ],
+  "source": "GeoNames · 8477571",
+  "precision": "Area",
+  "county": "Nairobi",
+  "city": "Nairobi"
+ },
+ {
+  "name": "Loresho",
+  "country": "KEN",
+  "x": 36.75117,
+  "y": -1.2501,
+  "ids": [
+   "nigerian-high-commissioner-s-residence-loresho-nairobi-d655f"
+  ],
+  "source": "GeoNames · 8477627",
+  "precision": "Area",
+  "county": "Nairobi",
+  "city": "Nairobi"
+ },
+ {
+  "name": "Karen",
+  "country": "KEN",
+  "x": 36.71624,
+  "y": -1.33308,
+  "ids": [
+   "security-housing-for-the-vice-president-in-karen-yatta-and-tseikuru-d0171",
+   "great-jubilee-centre-karen-9ae3e",
+   "hon-m-s-regina-ndambuki-s-karen-residence-e2650"
+  ],
+  "source": "GeoNames · 8477691",
+  "precision": "Area",
+  "county": "Nairobi",
+  "city": "Nairobi"
+ },
+ {
+  "name": "Kasarani",
+  "country": "KEN",
+  "x": 36.89759,
+  "y": -1.21743,
+  "ids": [
+   "kasarani-sports-view-hotel-master-plan-hotel-kitchen-and-conference-rooms-7cfb7"
+  ],
+  "source": "GeoNames · 8693323",
+  "precision": "Area",
+  "county": "Nairobi",
+  "city": "Nairobi"
+ },
+ {
+  "name": "Upper Hill",
+  "country": "KEN",
+  "x": 36.81291,
+  "y": -1.29412,
+  "ids": [
+   "shelter-afrique",
+   "proposed-centre-for-african-family-studies-upper-hill-c5f5a",
+   "shelter-afrique-headquarters-building-upper-hill-nairobi-4e3fe",
+   "office-park-upper-hill-nairobi-03d4b",
+   "nhif-multi-storey-car-park-upper-hill-nairobi-f9a3e"
+  ],
+  "source": "OpenStreetMap · node 5380579643",
+  "precision": "Neighbourhood",
+  "county": "Nairobi",
+  "city": "Nairobi"
+ },
+ {
+  "name": "Emurua Dikirr",
+  "country": "KEN",
+  "x": 35.112,
+  "y": -1.005,
+  "ids": [
+   "johana-ngeno-university",
+   "emurua-dikir-affordable-housing"
+  ],
+  "source": "OpenAdminData · KE033178",
+  "precision": "Sub-county",
+  "county": "Narok",
+  "city": ""
+ },
+ {
+  "name": "Lobatse",
+  "country": "BWA",
+  "x": 25.680024,
+  "y": -25.219612,
+  "ids": [
+   "upgrading-athlone-hospital-at-lobatse-gaborone-9fc02"
+  ],
+  "source": "Natural Earth · populated places",
+  "precision": "Town",
+  "county": "",
+  "city": ""
+ }
+]

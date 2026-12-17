@@ -3,6 +3,8 @@ Map credits and scope
 
 The practice portfolio and Tectonics International revised corporate profile (sections 5.10–5.20) establish the project names and locations. Portfolio entries may refer to the same commission and may include competitions. No awards, completion dates or parcel coordinates are inferred.
 
+The Rhamu Affordable Housing project location was supplied by Tectonics International (3.9235377409747287, 41.222650305557295).
+
 Place references
 Country and city label positions, international outlines, inland water and river vectors are from Natural Earth (public domain, 1:50m and 1:10m), simplified for display.
 https://www.naturalearthdata.com/

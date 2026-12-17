@@ -1334,7 +1334,7 @@
           "file": "marigat-02.webp",
           "position": 2,
           "label": "Poolside elevation",
-          "alt": "A stone fa\u00e7ade and shaded terrace beside the pool at Marigat",
+          "alt": "A stone façade and shaded terrace beside the pool at Marigat",
           "width": 1672,
           "height": 941
         }
@@ -1348,8 +1348,78 @@
       "group": "marigat-affordable-housing",
       "precision": "country",
       "locality_references": []
+    },
+    {
+      "id": "rhamu-affordable-housing",
+      "title": "Rhamu Affordable Housing",
+      "official_title": "Affordable Housing Projects in Rhamu, Mandera North Constituency, Mandera County",
+      "category": "Housing",
+      "location": "Rhamu, Mandera North Constituency, Mandera County, Kenya",
+      "description": "Affordable housing in Rhamu, Mandera North Constituency, Mandera County, for the Government of Kenya.",
+      "image": "assets/service-projects/rhamu-court.webp",
+      "images": [
+        {
+          "file": "rhamu-aerial.webp",
+          "position": 1,
+          "label": "Site and surroundings",
+          "alt": "Aerial view of the Rhamu housing site, with apartments, sports court and entrance along the main road",
+          "width": 1802,
+          "height": 873
+        },
+        {
+          "file": "rhamu-approach.webp",
+          "position": 2,
+          "label": "Approach to the residences",
+          "alt": "Tree-framed approach to the apartments, with the pool and sports court on the left",
+          "width": 1798,
+          "height": 875
+        },
+        {
+          "file": "rhamu-court.webp",
+          "position": 3,
+          "label": "The residential courtyard",
+          "alt": "Apartment blocks with patterned screens facing a planted parking court in evening light",
+          "width": 1794,
+          "height": 877
+        },
+        {
+          "file": "rhamu-leisure.webp",
+          "position": 4,
+          "label": "Pool and sports court",
+          "alt": "Swimming pool and fenced sports court beside a shaded two-storey building",
+          "width": 1805,
+          "height": 871
+        },
+        {
+          "file": "rhamu-pavilion.webp",
+          "position": 5,
+          "label": "The entrance canopy",
+          "alt": "A columned canopy and low planted borders at the entrance to a single-storey building",
+          "width": 1793,
+          "height": 877
+        }
+      ],
+      "source": "Tectonics International",
+      "location_source": "Tectonics International · supplied project pin",
+      "design": "The aerial view shows how the site extends from the main road into the residential court. A pool and a sports court sit between the low-rise buildings near the entrance and the apartments beyond. Trees and planted strips separate the parking bays from the paths to each block.",
+      "country": "KEN",
+      "url": "project/rhamu-affordable-housing/index.html",
+      "group": "rhamu-affordable-housing",
+      "precision": "site",
+      "locality_references": [
+        {
+          "id": "KEN-rhamu",
+          "name": "Rhamu",
+          "precision": "project site",
+          "evidence": "Tectonics International · supplied project pin"
+        }
+      ],
+      "latitude": 3.9235377409747287,
+      "longitude": 41.222650305557295,
+      "client": "Government of Kenya",
+      "programme": "Affordable Housing Projects"
     }
   ],
-  "total": 106,
+  "total": 107,
   "source": "Existing approved portfolio plus verified flagship references"
 }

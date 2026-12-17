@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright,expect
 from PIL import Image,ImageStat
 ROOT=Path("site").resolve()
 geo=json.loads((ROOT/"regional-portfolio.json").read_text())
-assert geo["portfolio_total_records"]==106 and geo["eligible_records"]==96
+assert geo["portfolio_total_records"]==107 and geo["eligible_records"]==97
 font=json.loads((ROOT/"assets/fonts/source.json").read_text())
 for name,sha in font["sha256"].items():assert hashlib.sha256((ROOT/"assets/fonts"/name).read_bytes()).hexdigest()==sha
 for p in ROOT.rglob("*.html"):
@@ -68,7 +68,7 @@ with sync_playwright() as p:
         works=page.locator("#chapter-05")
         works.scroll_into_view_if_needed()
         assert works.locator(".switch-tabs").count()==0
-        for name in ["Emurua Dikirr Affordable Housing","Marigat Affordable Housing","Shelter Afrique headquarters","Johana Ngeno University"]:
+        for name in ["Emurua Dikirr Affordable Housing","Marigat Affordable Housing","Rhamu Affordable Housing","Shelter Afrique headquarters","Johana Ngeno University"]:
             works.locator("[data-next]").click()
             expect(works.locator("[data-title]")).to_have_text(name)
             assert works.locator(".featured-media img").last.evaluate("e=>e.naturalWidth>0")
@@ -89,7 +89,7 @@ with sync_playwright() as p:
             atlas.locator(".v21-map-surface").scroll_into_view_if_needed()
             page.screenshot(path=str(out/f"atlas-{w}.png"),animations="disabled")
         page.goto(base+"projects/",wait_until="domcontentloaded")
-        assert page.locator(".directory .work-card").count()==106
+        assert page.locator(".directory .work-card").count()==107
         assert page.locator(".directory .work-card:visible").count()==18
         page.locator("[data-v23-more]").click()
         assert page.locator(".directory .work-card:visible").count()==36

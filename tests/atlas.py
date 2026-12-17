@@ -44,7 +44,7 @@ with sync_playwright() as p:
             page.emulate_media(reduced_motion="reduce")
             expect(spin).to_have_attribute("aria-label","Play globe rotation")
             check_rotation(False)
-        assert globe.locator("[data-places] option").count()==32
+        assert globe.locator("[data-places] option").count()==33
         labels.filter(has_text="Kenya").click()
         expect(globe.locator("[data-countries]")).to_have_value("Kenya")
         globe.locator("[data-places]").select_option("Marigat")
@@ -53,6 +53,14 @@ with sync_playwright() as p:
         page.locator(".map-locate").click()
         expect(page.locator("[data-places]")).to_have_value("Marigat",timeout=15000)
         expect(page.locator(".geo-card img")).to_be_visible()
+        globe.locator("[data-do=home]").click()
+        globe.locator("[data-places]").select_option("Rhamu")
+        expect(globe.locator("h3")).to_have_text("Rhamu Affordable Housing")
+        globe.locator(".geo-card a").click()
+        expect(page.locator(".gallery-image")).to_have_count(5)
+        expect(page.locator(".site-pin")).to_have_attribute("href","https://www.google.com/maps/search/?api=1&query=3.9235377409747287,41.222650305557295")
+        page.locator(".map-locate").click()
+        expect(globe.locator("[data-places]")).to_have_value("Rhamu",timeout=15000)
         globe.locator("[data-do=home]").click()
         globe.locator("[data-places]").select_option("Kigali")
         prior=globe.locator("h3").inner_text()
@@ -74,7 +82,7 @@ with sync_playwright() as p:
         expect(page.locator("h1")).to_contain_text("Explore our work")
         idx=page.locator("[data-geographical-index]")
         assert idx.locator("[data-country-panel]:visible").count()==1
-        assert idx.locator('[data-country-panel="KEN"] [data-atlas-group]:visible').count()==64
+        assert idx.locator('[data-country-panel="KEN"] [data-atlas-group]:visible').count()==65
         idx.locator("[data-atlas-clear]").click()
         assert idx.locator("[data-atlas-group]:visible").count()==json.loads(Path("site/regional-portfolio.json").read_text())["mapped_reference_groups"]
         assert idx.locator("[data-atlas-unlocated]:visible").count()==10

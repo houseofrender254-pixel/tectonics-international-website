@@ -27,8 +27,15 @@ print(len(pages),"pages,",refs,"local links and resources validated")
 places=json.loads((root/'assets/atlas/places.json').read_text())
 data=json.loads((root/'portfolio.json').read_text())['records']
 mapped={p["id"] for p in data if p.get('country')}
-assert len(mapped)==96 and mapped=={i for p in places for i in p['ids']}
+assert len(mapped)==97 and mapped=={i for p in places for i in p['ids']}
 for p in data:
     doc=(root/p['url']).read_text(encoding='utf8')
     assert ('?project='+p['id']+'#project-globe' in doc)==(p['id'] in mapped)
     if p.get("image"):assert (root/p["image"]).is_file()
+
+rhamu=next(p for p in data if p["id"]=="rhamu-affordable-housing")
+pin=next(p for p in places if p["name"]=="Rhamu")
+assert (pin["y"],pin["x"])==(3.9235377409747287,41.222650305557295)==(rhamu["latitude"],rhamu["longitude"])
+assert pin["ids"]==[rhamu["id"]] and pin["precision"]=="Project site"
+assert len(rhamu["images"])==5 and rhamu["client"]=="Government of Kenya"
+assert all((root/'assets/service-projects'/im["file"]).is_file() for im in rhamu["images"])

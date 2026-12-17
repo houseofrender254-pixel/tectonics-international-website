@@ -109,8 +109,9 @@ function focusCountry(code){if(viewMode!=='locality'||!byCountry.has(code))retur
 function view(mode){viewMode=mode;wrap.dataset.view=mode;modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mapView===mode)));camera(cameras[modeKey()]);if(mode==='locality'&&selected)focusCountry(selected)}
 function inspect(code,city=''){const c=byCountry.get(code),l=byLocality.get(city);if(!c){title.textContent='Regional overview.';description.textContent='Choose a country or city to explore our work.';previewImg.hidden=true;previewImg.removeAttribute('src');previewLink.href='../geographical-index/index.html';return}
 title.textContent=l?l.name+' / '+c.name:c.name;
-description.textContent=l?l.count+' portfolio references associated with this city. City location shown.':c.count+' portfolio references · '+c.record_count+' entries · '+c.region+'.';
-if(c.image){previewImg.src=c.image;previewImg.alt='Illustrative image from the '+c.name+' portfolio';previewImg.hidden=false}else{previewImg.hidden=true;previewImg.removeAttribute('src')}
+description.textContent=l?.precision==='project site'?'Rhamu Affordable Housing · Mandera North Constituency, Mandera County. Project site supplied by the practice.':l?l.count+' portfolio references associated with this city. City location shown.':c.count+' portfolio references · '+c.record_count+' entries · '+c.region+'.';
+if(l?.image){previewImg.src=l.image;previewImg.alt=l.name+' project visualisation';previewImg.hidden=false}
+else if(c.image){previewImg.src=c.image;previewImg.alt='Illustrative image from the '+c.name+' portfolio';previewImg.hidden=false}else{previewImg.hidden=true;previewImg.removeAttribute('src')}
 previewLink.href='../geographical-index/index.html?'+(city?'city='+encodeURIComponent(city):'country='+encodeURIComponent(code))}
 function render(){choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.countrySelect===selected)));
 markers.forEach(a=>{a.classList.toggle('is-selected',a.dataset.countrySelect===selected);a.setAttribute('aria-current',String(a.dataset.countrySelect===selected))});
@@ -418,12 +419,56 @@ render();
   layout();
 })();
 
-// Keep both sunset animations on the same timeline when the hero leaves the viewport.
+// Move the glass and its light at different depths, independent of the copy.
 {
   const hero = document.querySelector('.practice-sunset');
   if (hero && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      hero.classList.toggle('sunset-active', entry.isIntersecting);
-    }).observe(hero);
+    const depth = hero.querySelector('.practice-depth');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const root = document.documentElement;
+    let visible = false, active = false, frame = 0, pointer = null;
+    function paint() {
+      frame = 0;
+      const r = hero.getBoundingClientRect();
+      const x = pointer ? (pointer.clientX - r.left) / r.width - .5 : 0;
+      const y = pointer ? (pointer.clientY - r.top) / r.height - .5 : 0;
+      const scroll = Math.max(0, Math.min(1, -r.top / r.height));
+      depth.style.setProperty('--depth-x', (-x * 1.55).toFixed(3) + '%');
+      depth.style.setProperty('--depth-y', (scroll * 1.5 - y * .7).toFixed(3) + '%');
+      depth.style.setProperty('--glint-x', (x * 4).toFixed(3) + '%');
+      depth.style.setProperty('--glint-y', (y * 2 - scroll * 4).toFixed(3) + '%');
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(paint);
+    }
+    function track(e) {
+      pointer = e.type === 'pointermove' && e.pointerType === 'mouse' ? e : null;
+      schedule();
+    }
+    function update() {
+      const enabled = visible && !document.hidden && !motion.matches && !root.classList.contains('reduced-motion');
+      if (enabled === active) return;
+      active = enabled;
+      hero.classList.toggle('sunset-active', active);
+      if (active) {
+        hero.addEventListener('pointermove', track);
+        hero.addEventListener('pointerleave', track);
+        window.addEventListener('scroll', schedule, {passive:true});
+        window.addEventListener('resize', schedule);
+        schedule();
+      } else {
+        hero.removeEventListener('pointermove', track);
+        hero.removeEventListener('pointerleave', track);
+        window.removeEventListener('scroll', schedule);
+        window.removeEventListener('resize', schedule);
+        cancelAnimationFrame(frame);
+        frame = 0;
+        pointer = null;
+      }
+    }
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }).observe(hero);
+    new MutationObserver(update).observe(root,{attributes:true,attributeFilter:['class']});
+    motion.addEventListener('change',update);
+    document.addEventListener('visibilitychange',update);
   }
 }

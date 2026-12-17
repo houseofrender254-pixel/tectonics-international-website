@@ -1,7 +1,7 @@
 {
   "source": "Published projects/index.html and linked project pages",
   "verification_source": "TECTONICS INTERNATIONAL PROFILE - REVISED.pdf, sections 5.10–5.20",
-  "geographic_precision": "country; representative point is not a project coordinate",
+  "geographic_precision": "Representative country and locality points, with a supplied project pin for Rhamu.",
   "countries": [
     {
       "code": "BWA",
@@ -224,8 +224,67 @@
       "code": "KEN",
       "name": "Kenya",
       "region": "Eastern Africa",
-      "count": 64,
+      "count": 65,
       "groups": [
+        {
+          "id": "rhamu-affordable-housing",
+          "display": {
+            "id": "rhamu-affordable-housing",
+            "title": "Rhamu Affordable Housing",
+            "official_title": "Affordable Housing Projects in Rhamu, Mandera North Constituency, Mandera County",
+            "category": "Housing",
+            "location": "Rhamu, Mandera North Constituency, Mandera County, Kenya",
+            "description": "Affordable housing in Rhamu, Mandera North Constituency, Mandera County, for the Government of Kenya.",
+            "image": "assets/service-projects/rhamu-court.webp",
+            "source": "Tectonics International",
+            "country": "KEN",
+            "url": "project/rhamu-affordable-housing/index.html",
+            "group": "rhamu-affordable-housing",
+            "precision": "site",
+            "locality_references": [
+              {
+                "id": "KEN-rhamu",
+                "name": "Rhamu",
+                "precision": "project site",
+                "evidence": "Tectonics International · supplied project pin"
+              }
+            ],
+            "latitude": 3.9235377409747287,
+            "longitude": 41.222650305557295,
+            "client": "Government of Kenya",
+            "programme": "Affordable Housing Projects",
+            "location_evidence": "Rhamu, Mandera North Constituency, Mandera County, Kenya | Tectonics International · supplied project pin"
+          },
+          "records": [
+            {
+              "id": "rhamu-affordable-housing",
+              "title": "Rhamu Affordable Housing",
+              "official_title": "Affordable Housing Projects in Rhamu, Mandera North Constituency, Mandera County",
+              "category": "Housing",
+              "location": "Rhamu, Mandera North Constituency, Mandera County, Kenya",
+              "description": "Affordable housing in Rhamu, Mandera North Constituency, Mandera County, for the Government of Kenya.",
+              "image": "assets/service-projects/rhamu-court.webp",
+              "source": "Tectonics International",
+              "country": "KEN",
+              "url": "project/rhamu-affordable-housing/index.html",
+              "group": "rhamu-affordable-housing",
+              "precision": "site",
+              "locality_references": [
+                {
+                  "id": "KEN-rhamu",
+                  "name": "Rhamu",
+                  "precision": "project site",
+                  "evidence": "Tectonics International · supplied project pin"
+                }
+              ],
+              "latitude": 3.9235377409747287,
+              "longitude": 41.222650305557295,
+              "client": "Government of Kenya",
+              "programme": "Affordable Housing Projects",
+              "location_evidence": "Rhamu, Mandera North Constituency, Mandera County, Kenya | Tectonics International · supplied project pin"
+            }
+          ]
+        },
         {
           "id": "marigat-affordable-housing",
           "display": {
@@ -4399,8 +4458,8 @@
       ]
     }
   ],
-  "eligible_records": 96,
-  "mapped_reference_groups": 82,
+  "eligible_records": 97,
+  "mapped_reference_groups": 83,
   "omitted_records": [
     {
       "slug": "kenya-revenue-authority-listed-under-housing-883dd",
@@ -4657,6 +4716,21 @@
       "count": 1
     },
     {
+      "id": "KEN-rhamu",
+      "country": "KEN",
+      "name": "Rhamu",
+      "longitude": 41.222650305557295,
+      "latitude": 3.9235377409747287,
+      "precision": "project site",
+      "count": 1,
+      "groups": [
+        "rhamu-affordable-housing"
+      ],
+      "records": [
+        "rhamu-affordable-housing"
+      ]
+    },
+    {
       "id": "RWA-kigali",
       "country": "RWA",
       "name": "Kigali",
@@ -4861,8 +4935,8 @@
       "experience_source": null
     }
   ],
-  "portfolio_total_records": 106,
-  "locality_linked_records": 56,
+  "portfolio_total_records": 107,
+  "locality_linked_records": 57,
   "country_only_records": 40,
   "experience_source": {
     "url": "https://tecktonicswebsite.netlify.app/projects/#experience",

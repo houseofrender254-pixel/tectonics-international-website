@@ -53,11 +53,12 @@ function showCard(id){
  }
  const local=places.filter(x=>!x.nation && x.ids.includes(id));
  const point=place?.name==='Nairobi' ? local.at(-1) : (place||local.at(-1));
- const area=[...new Set([point?.name,point?.city,point?.county?point.county+' County':'',country.name].filter(Boolean))].join(' · ');
+ const area=[...new Set([point?.name,point?.city,point?.constituency && point.constituency+' Constituency',point?.county?point.county+' County':'',country.name].filter(Boolean))].join(' · ');
  card.append(node('small',region[country.country]+' / '+chosen.category),node('h3',chosen.title),node('p',area,'geo-place'));
  if(chosen.description && chosen.description!==chosen.title)card.append(node('p',chosen.description));
+ if(chosen.client)card.append(node('p','Client · '+chosen.client));
  if(chosen.status)card.append(node('p',chosen.status,'geo-note'));
- card.append(node('p',point ? point.precision+' reference · '+point.source : 'Country reference only · No verified local point','geo-note'));
+ card.append(node('p',point?.precision==='Project site' ? point.source : point ? point.precision+' reference · '+point.source : 'Country reference only · No verified local point','geo-note'));
  const a=node('a','View project ↗');a.href=site(chosen.url);card.append(a);
  readout.append(bar,card);
 
@@ -72,7 +73,7 @@ function select(p,id,immediate=false){
  countries.value=country?.name||'';
  updateList();
  if(!p){
-  readout.innerHTML='<div class="geo-counts"><div><strong>06</strong><small>Countries</small></div><div><strong>31</strong><small>Places</small></div><div><strong>96</strong><small>Records</small></div></div>';
+  readout.innerHTML='<div class="geo-counts"><div><strong>06</strong><small>Countries</small></div><div><strong>32</strong><small>Places</small></div><div><strong>97</strong><small>Records</small></div></div>';
   chosen=null;fly(initial,immediate);return;
  }
  group=p.ids.map(lookup).sort((a,b)=>Number(!!b.image)-Number(!!a.image));

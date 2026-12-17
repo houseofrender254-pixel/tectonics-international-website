@@ -131,7 +131,8 @@
    "hon-m-s-regina-ndambuki-s-karen-residence-e2650",
    "johana-ngeno-university",
    "emurua-dikir-affordable-housing",
-   "marigat-affordable-housing"
+   "marigat-affordable-housing",
+   "rhamu-affordable-housing"
   ],
   "source": "Natural Earth · country label",
   "precision": "Country",
@@ -626,6 +627,20 @@
   "source": "Natural Earth · populated places",
   "precision": "Town",
   "county": "",
+  "city": ""
+ },
+ {
+  "name": "Rhamu",
+  "country": "KEN",
+  "x": 41.222650305557295,
+  "y": 3.9235377409747287,
+  "ids": [
+   "rhamu-affordable-housing"
+  ],
+  "source": "Tectonics International · supplied project pin",
+  "precision": "Project site",
+  "county": "Mandera",
+  "constituency": "Mandera North",
   "city": ""
  }
 ]

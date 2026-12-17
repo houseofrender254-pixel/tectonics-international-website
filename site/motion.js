@@ -417,3 +417,13 @@ render();
   document.addEventListener('visibilitychange',schedule);
   layout();
 })();
+
+// Keep both sunset animations on the same timeline when the hero leaves the viewport.
+{
+  const hero = document.querySelector('.practice-sunset');
+  if (hero && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      hero.classList.toggle('sunset-active', entry.isIntersecting);
+    }).observe(hero);
+  }
+}

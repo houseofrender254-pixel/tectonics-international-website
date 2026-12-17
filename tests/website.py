@@ -116,6 +116,23 @@ with sync_playwright() as p:
         page.goto(base+"services/architecture/",wait_until="domcontentloaded")
         assert page.locator(".v21-service-credit strong").inner_text()=="Johana Ngeno University"
         assert page.locator(".route-caption").count()==0
+        page.goto(base+"practice/",wait_until="domcontentloaded")
+        hero=page.locator(".practice-sunset")
+        hero.locator("img").evaluate("img=>img.decode()")
+        scene=hero.locator(".sunset-scene")
+        expect(scene).to_have_css("animation-name","none")
+        page.emulate_media(reduced_motion="no-preference")
+        expect(scene).to_have_css("animation-play-state","running")
+        expect(scene).to_have_css("animation-name","glass-drift")
+        if engine=="chromium":
+            assert hero.locator(".sunset-light").evaluate("el=>getComputedStyle(el,'::before').animationName")=="glass-reflection"
+        page.locator(".motion-toggle").click()
+        expect(scene).to_have_css("animation-name","none")
+        page.locator(".motion-toggle").click()
+        expect(scene).to_have_css("animation-name","glass-drift")
+        page.emulate_media(reduced_motion="reduce")
+        expect(scene).to_have_css("animation-name","none")
+        no_overflow()
         page.goto(base+"clients/",wait_until="domcontentloaded")
         assert page.locator(".v21-client-logos img").count()==2 and page.locator(".v21-programme-ledger img").count()==4
         no_overflow()

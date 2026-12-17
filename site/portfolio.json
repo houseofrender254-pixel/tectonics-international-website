@@ -1320,8 +1320,25 @@
       "category": "Housing",
       "location": "Marigat, Baringo County, Kenya",
       "description": "A residential development in Marigat, Baringo County, within Kenya’s affordable housing programme.",
-      "image": null,
-      "images": [],
+      "image": "assets/service-projects/marigat-01.webp",
+      "images": [
+        {
+          "file": "marigat-01.webp",
+          "position": 1,
+          "label": "Residential towers",
+          "alt": "Aerial view of residential towers and landscaped grounds at Marigat",
+          "width": 1672,
+          "height": 941
+        },
+        {
+          "file": "marigat-02.webp",
+          "position": 2,
+          "label": "Poolside elevation",
+          "alt": "A stone fa\u00e7ade and shaded terrace beside the pool at Marigat",
+          "width": 1672,
+          "height": 941
+        }
+      ],
       "source": "User-approved project name from the original portfolio direction",
       "location_source": "https://www.bomayangu.go.ke/project/160",
       "status": "Architectural portfolio reference",

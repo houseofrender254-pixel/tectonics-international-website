@@ -51,6 +51,20 @@ with sync_playwright() as p:
         assert page.locator("#chapter-03").evaluate("(e)=>getComputedStyle(e).backgroundColor")=="rgb(184, 77, 12)"
         no_overflow()
         if engine=="chromium" and w in (390,1440):page.screenshot(path=str(out/f"home-{w}.png"),animations="disabled")
+        if w<=760:
+            expect(page.locator(".film button")).to_have_count(4)
+            expect(page.locator("#chapter-01.playing")).to_have_count(0)
+            page.locator(".menu").click()
+            expect(page.locator("#navigation.open")).to_be_visible()
+            assert page.locator("main").evaluate("m=>m.inert")
+            page.keyboard.press("Escape")
+            expect(page.locator("#navigation")).to_be_hidden()
+            for i in [1,2,3,0]:
+                button=page.locator(".film button").nth(i)
+                button.click()
+                expect(button).to_have_attribute("aria-pressed","true")
+                assert page.locator("#chapter-01 .hero-media img").last.evaluate("im=>im.complete && im.naturalWidth>0")
+            no_overflow()
         page.locator("#regional-presence").scroll_into_view_if_needed()
         expect(page.locator("#chapter-name")).to_have_text("Regional presence")
         page.locator("#regional-presence a.round-link").click()

@@ -171,3 +171,208 @@ query.addEventListener('input',render);precision.addEventListener('change',()=>{
 root.querySelector('[data-atlas-clear]').addEventListener('click',()=>{selected=region=locality='';query.value=precision.value='';render();history.replaceState(null,'',location.pathname)});
 render();
 })();
+// Mobile navigation and the opening architectural sequence.
+(() => {
+  const phone = matchMedia('(max-width:760px)');
+  const root = document.documentElement;
+  const bar = document.querySelector('.topbar');
+  const menu = bar?.querySelector('.menu');
+  const nav = bar?.querySelector('#navigation');
+  if (!nav || !menu) return;
+  const base = new URL('.', bar.querySelector('.logo').href);
+  const motion = bar.querySelector('.motion-toggle');
+  const reduced = () => root.classList.contains('reduced-motion');
+  const section = document.querySelector('#chapter-01.hero');
+  const aside = document.querySelector('.chapter-nav');
+  const path = href => new URL(href).pathname.replace(/index\.html$/, '');
+  const links = [...nav.querySelectorAll('a')];
+  links.forEach((link, i) => {
+    link.style.setProperty('--order', i);
+    if (path(link.href) === path(location.href)) link.setAttribute('aria-current', 'page');
+  });
+  const atlas = document.createElement('a');
+  atlas.className = 'phone-atlas';
+  atlas.href = new URL('atlas/index.html', base);
+  atlas.innerHTML = 'Regional atlas <span aria-hidden="true">↗</span>';
+  nav.append(atlas);
+  menu.setAttribute('aria-label','Open menu');
+  menu.querySelector('span').setAttribute('aria-hidden','true');
+  const blocked = new Set();
+  function syncMenu() {
+    const open = phone.matches && nav.classList.contains('open');
+    root.classList.toggle('phone-open',open);
+    menu.firstChild.nodeValue = open ? 'Close ' : 'Menu ';
+    menu.setAttribute('aria-label',open ? 'Close menu' : 'Open menu');
+    if (open) {
+      if (aside?.classList.contains('expanded')) aside.querySelector('button').click();
+      for (const el of document.body.children) {
+        if (el !== bar && !el.contains(bar) && !el.inert && !el.matches('script,style')) {
+          el.inert = true;
+          blocked.add(el);
+        }
+      }
+      for (const el of bar.querySelectorAll('.logo,.motion-toggle')) el.inert = true;
+      links[0].focus({preventScroll:true});
+    } else {
+      for (const el of blocked) el.inert = false;
+      blocked.clear();
+      for (const el of bar.querySelectorAll('.logo,.motion-toggle')) el.inert = false;
+    }
+  }
+  new MutationObserver(syncMenu).observe(menu,{attributes:true,attributeFilter:['aria-expanded']});
+  document.addEventListener('keydown',e=>{
+    if (e.key!=='Tab' || !root.classList.contains('phone-open')) return;
+    if (e.shiftKey && document.activeElement===links[0]) {e.preventDefault();menu.focus()}
+    if (!e.shiftKey && document.activeElement===menu) {e.preventDefault();links[0].focus()}
+  });
+  window.addEventListener('pagehide',()=>{if(nav.classList.contains('open')) menu.click()});
+  const updateToggle = () => {
+    const label = reduced() ? 'Enable motion' : 'Pause motion';
+    motion.setAttribute('aria-label',label);
+    motion.title = label;
+    motion.disabled = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (motion.disabled) motion.setAttribute('aria-label','Motion disabled by device settings');
+  };
+  updateToggle();
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', updateToggle);
+  // Fade individual cards into view once, without hiding content during loading.
+  if ('IntersectionObserver' in window) {
+    const entries = new IntersectionObserver(items=>{
+      for (const item of items) if (item.isIntersecting) {
+        const el=item.target;
+        entries.unobserve(el);
+        if (phone.matches && !reduced() && item.boundingClientRect.top>innerHeight*.4)
+          el.animate([{opacity:.58,transform:'translateY(16px)'},{opacity:1,transform:'none'}],
+            {duration:590,easing:'cubic-bezier(.22,.7,.16,1)'});
+      }
+    });
+    document.querySelectorAll('.work-card,.gallery-image,.panel-copy h2,.editorial h2,.switch-info').forEach(el=>entries.observe(el));
+  }
+  if (!section) {
+    new MutationObserver(updateToggle).observe(root,{attributeFilter:['class']});
+    return;
+  }
+  const picker = aside.querySelector('.chapter-menu');
+  for (const item of aside.querySelectorAll('.chapter-dots a')) {
+    item.dataset.label=item.getAttribute('aria-label').split(': ')[1];
+  }
+  document.addEventListener('keydown',e=>{
+    if (phone.matches && e.key==='Escape' && aside.classList.contains('expanded')) {
+      picker.click();
+      picker.focus();
+    }
+  });
+  document.addEventListener('pointerdown',e=>{
+    if (phone.matches && aside.classList.contains('expanded') && !aside.contains(e.target)) picker.click();
+  });
+  const media = section.querySelector('.hero-media');
+  const first = media.querySelector('img');
+  const credit = section.querySelector('.image-credit');
+  const slides = [
+    [null,'Marigat','Residential towers in the landscape'],
+    ['university-02','Johana Ngeno University','University façade and glazing'],
+    ['marigat-02','Marigat','Poolside terrace in evening light'],
+    ['emurua-04','Emurua Dikirr','Affordable housing development']
+  ];
+  const controls = document.createElement('div');
+  controls.className = 'film';
+  controls.setAttribute('role','group');
+  controls.setAttribute('aria-label','Architectural visualisations');
+  section.querySelector('.scrollcue').setAttribute('aria-label','Scroll to the practice');
+  const caption = document.createElement('span');
+  caption.className = 'film-caption';
+  const buttons = slides.map((slide,i)=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.setAttribute('aria-label','Image '+(i+1)+' of 4, '+slide[1]+', '+slide[2]);
+    b.addEventListener('click',()=>show(i));
+    controls.append(b);
+    return b;
+  });
+  controls.append(caption);
+  credit.after(controls);
+  let index=0, generation=0, timer, visible=true, busy=false;
+  let current=first;
+  const images=[first];
+  function load(i) {
+    if (!images[i]) {
+      const img = new Image();
+      img.alt=slides[i][2];
+      img.decoding='async';
+      img.src=new URL('assets/service-projects/'+slides[i][0]+'.webp',base);
+      images[i]=img;
+    }
+    return images[i];
+  }
+  function select() {
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+    caption.textContent=slides[index][1];
+  }
+  function schedule() {
+    clearTimeout(timer);
+    const play=phone.matches && visible && !section.inert && !document.hidden && !reduced() && !root.classList.contains('phone-open');
+    section.classList.toggle('playing',play);
+    if (!play || busy) return;
+    timer=setTimeout(()=>show((index+1)%slides.length,true),7200);
+    if (!navigator.connection?.saveData) load((index+1)%slides.length);
+  }
+  async function show(i,automatic=false) {
+    if (!phone.matches || busy) return;
+    clearTimeout(timer);
+    if (i===index) { generation++; schedule(); return }
+    const token=++generation;
+    const next=load(i);
+    try { await next.decode() } catch {
+      if (token===generation) { images[i]=null; schedule() }
+      return;
+    }
+    if (token!==generation) return;
+    if (automatic && !section.classList.contains('playing')) {schedule();return}
+    busy=true;
+    const old=current;
+    media.append(next);
+    index=i;
+    current=next;
+    select();
+    if (!reduced()) {
+      const fade=next.animate([{opacity:0},{opacity:1}], {duration:automatic?1450:560,easing:'ease-in-out'});
+      await fade.finished.catch(()=>{});
+    }
+    if(token!==generation) return;
+    old.remove();
+    busy=false;
+    schedule();
+  }
+  let start;
+  section.addEventListener('touchstart',e=>{
+    const t=e.touches[0];
+    start=e.touches.length===1 ? [t.clientX,t.clientY] : null;
+  },{passive:true});
+  section.addEventListener('touchend',e=>{
+    if(!start)return;
+    const dx=e.changedTouches[0].clientX-start[0],dy=e.changedTouches[0].clientY-start[1];
+    start=null;
+    if(Math.abs(dx)>42 && Math.abs(dx)>Math.abs(dy)*1.6)
+      show((index+(dx<0?1:slides.length-1))%slides.length);
+  },{passive:true});
+  function layout() {
+    if(!phone.matches) {
+      generation++;
+      busy=false;
+      current=first;
+      index=0;
+      media.replaceChildren(first);
+    }
+    select();
+    schedule();
+  }
+  new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting && entry.intersectionRatio>.48;
+    schedule();
+  },{threshold:[0,.48,.5]}).observe(section);
+  new MutationObserver(()=>{updateToggle();schedule()}).observe(root,{attributeFilter:['class']});
+  new MutationObserver(schedule).observe(section,{attributeFilter:['inert']});
+  phone.addEventListener('change',layout);
+  document.addEventListener('visibilitychange',schedule);
+  layout();
+})();

@@ -94,6 +94,12 @@ with sync_playwright() as p:
             atlas.locator(".v21-map-surface").scroll_into_view_if_needed()
             page.screenshot(path=str(out/f"atlas-{w}.png"),animations="disabled")
         page.goto(base+"project-portfolio/",wait_until="domcontentloaded")
+        expect(page.locator(".plate")).to_have_count(5)
+        page.locator(".plate-tools button").last.click()
+        expect(page.locator(".plate:visible h2")).to_have_text("Johana Ngeno University")
+        page.locator(".views button").last.click()
+        expect(page.locator(".directory .as-list")).to_be_visible()
+        page.locator(".views button").first.click()
         assert page.locator(".directory .work-card").count()==107
         assert page.locator(".directory .work-card:visible").count()==18
         page.locator("[data-v23-more]").click()
@@ -118,6 +124,9 @@ with sync_playwright() as p:
         expect(lab.locator("[data-design-counter]")).to_have_text("03 / 05")
         page.wait_for_function("()=>{const im=document.querySelector('[data-study-poster]');return im.complete&&im.naturalWidth>0}");poster.evaluate("(i)=>i.decode()");expect(poster).to_be_visible()
         no_overflow()
+        page.goto(base+"services/",wait_until="domcontentloaded")
+        page.locator(".model-image").evaluate("img=>img.decode()")
+        no_overflow()
         page.goto(base+"services/architecture/",wait_until="domcontentloaded")
         assert page.locator(".v21-service-credit strong").inner_text()=="Johana Ngeno University"
         assert page.locator(".route-caption").count()==0
@@ -139,6 +148,8 @@ with sync_playwright() as p:
         expect(scene).to_have_css("animation-name","none")
         no_overflow()
         page.goto(base+"management-structure/",wait_until="domcontentloaded")
+        expect(page.locator("#founder img")).to_have_count(0)
+        expect(page.locator("#founder h2")).to_contain_text("Mulyungi")
         assert page.locator(".discipline").count()==10
         page.locator("#civil summary").click()
         expect(page.locator("#civil figure")).to_be_visible()

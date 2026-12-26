@@ -46,7 +46,49 @@ for(const hero of document.querySelectorAll('[data-switcher]')){
 
 // Gallery modal with native keyboard focus management, and return focus.
 const dialog=document.querySelector('.lightbox');let opener=null;document.querySelectorAll('[data-full]').forEach(b=>b.addEventListener('click',()=>{opener=b;dialog.querySelector('img').src=b.dataset.full;dialog.querySelector('img').alt=b.dataset.caption;dialog.querySelector('p').textContent=b.dataset.caption;dialog.showModal()}));dialog?.querySelector('.lightbox-close').addEventListener('click',()=>dialog.close());dialog?.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog?.addEventListener('close',()=>{opener?.focus();dialog.querySelector('img').removeAttribute('src')});
-const search=document.querySelector('[data-search-input]'),cat=document.querySelector('[data-category-input]');if(search&&cat){const cards=[...document.querySelectorAll('.directory .work-card[data-search]')],more=document.querySelector('[data-v23-more]'),pager=document.querySelector('[data-v23-pagination]'),result=document.querySelector('[data-result-count]'),empty=document.querySelector('[data-no-results]');let limit=18;function filter(){const q=search.value.trim().toLowerCase(),c=cat.value,matched=cards.filter(card=>(!q||card.dataset.search.toLowerCase().includes(q))&&(!c||card.dataset.category===c));const show=new Set(matched.slice(0,limit));for(const card of cards)card.hidden=!show.has(card);if(result)result.textContent=matched.length+' projects · '+Math.min(limit,matched.length)+' shown';if(empty)empty.hidden=matched.length!==0;if(pager)pager.hidden=matched.length<=limit}search.addEventListener('input',()=>{limit=18;filter()});cat.addEventListener('change',()=>{limit=18;filter()});more?.addEventListener('click',()=>{limit+=18;filter()});filter()}
+const search=document.querySelector('[data-search-input]'),cat=document.querySelector('[data-category-input]');if(search&&cat){const cards=[...document.querySelectorAll('.directory .work-card[data-search]')],more=document.querySelector('[data-v23-more]'),pager=document.querySelector('[data-v23-pagination]'),result=document.querySelector('[data-result-count]'),empty=document.querySelector('[data-no-results]');
+// Preserve this particular history entry, including its pagination, on Back.
+const saved = history.state?.portfolio;
+let limit = saved?.limit || 18;
+if (saved) {
+  search.value = saved.query;
+  cat.value = saved.category;
+}
+const grid = document.querySelector('.directory .work-grid');
+const views = document.querySelector('.views');
+let list = saved?.list ?? false;
+function filter() {
+  const q = search.value.trim().toLowerCase(), c = cat.value;
+  const matched = cards.filter(card =>
+    (!q || card.dataset.search.toLowerCase().includes(q)) && (!c || card.dataset.category === c));
+  const show = new Set(matched.slice(0,limit));
+  for (const card of cards) card.hidden = !show.has(card);
+  if (result) result.textContent = matched.length + (matched.length === 1 ? ' project' : ' projects') +
+    (matched.length > limit ? ' · '+limit+' shown' : '');
+  if (empty) empty.hidden = matched.length !== 0;
+  if (pager) pager.hidden = matched.length <= limit;
+  if (views) {
+    views.hidden = false;
+    grid.classList.toggle('as-list',list);
+    [...views.children].forEach((btn,i) => btn.setAttribute('aria-pressed', String(list === !!i)));
+  }
+}
+function remember() {
+  try {
+    history.replaceState({...history.state, plate:document.querySelector('.exhibition')?.dataset.activeIndex, portfolio:{limit, query:search.value, category:cat.value, list}},'');
+  } catch {}
+}
+function update() { filter(); remember() }
+search.addEventListener('input',()=>{ limit=18; update() });
+cat.addEventListener('change',()=>{ limit=18; update() });
+more?.addEventListener('click',()=>{ limit+=18; update() });
+views?.addEventListener('click',event=>{
+  const btn=event.target.closest('button');
+  if (btn) { list=btn===views.lastElementChild; update() }
+});
+grid?.addEventListener('click',remember);
+filter();
+}
 })();
 
 /* Adaptive sticky overlap: no scroll hijacking, natural-height panels, covered controls inert. */
@@ -239,6 +281,34 @@ render();
   atlas.href = new URL('atlas/index.html', base);
   atlas.innerHTML = 'Regional atlas <span aria-hidden="true">↗</span>';
   nav.append(atlas);
+  // Load a single editorial background only while the small-screen menu is open.
+  const backdrop = document.createElement('div');
+  backdrop.className = 'menu-backdrop';
+  backdrop.setAttribute('aria-hidden','true');
+  nav.prepend(backdrop);
+  const scenes = ['practice-film','service-projects/marigat-01','studio-hero',
+                  'services-model','service-projects/university-03','studio-hero'];
+  let request = 0;
+  function preview(scene) {
+    const id = ++request;
+    const photo = new Image();
+    photo.alt = '';
+    photo.src = new URL('assets/'+scene+'.webp',base);
+    if (backdrop.lastChild?.src === photo.src) return;
+    photo.decode().then(()=>{
+      if (id !== request || !nav.classList.contains('open')) return;
+      backdrop.firstChild?.remove();
+      backdrop.append(photo);
+    }).catch(()=>{});
+  }
+  links.forEach((link,i)=>{
+    link.addEventListener('focus',()=>preview(scenes[i]));
+    link.addEventListener('pointerenter',e=>{
+      if (e.pointerType==='mouse' && phone.matches && nav.classList.contains('open')) preview(scenes[i]);
+    });
+  });
+  atlas.addEventListener('focus',()=>preview('service-projects/marigat-01'));
+
   menu.setAttribute('aria-label','Open menu');
   menu.querySelector('span').setAttribute('aria-hidden','true');
   const blocked = new Set();
@@ -248,6 +318,7 @@ render();
     menu.firstChild.nodeValue = open ? 'Close ' : 'Menu ';
     menu.setAttribute('aria-label',open ? 'Close menu' : 'Open menu');
     if (open) {
+      nav.scrollTop = 0;
       if (aside?.classList.contains('expanded')) aside.querySelector('button').click();
       for (const el of document.body.children) {
         if (el !== bar && !el.contains(bar) && !el.inert && !el.matches('script,style')) {

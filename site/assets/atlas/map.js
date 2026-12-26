@@ -38,7 +38,6 @@ function showCard(id){
  for(const p of group)option(sel,p.title,p.id);
  sel.value=chosen.id;
  sel.onchange=()=>{showCard(sel.value);$('.geo-pager select').focus({preventScroll:true})};
- bar.append(node('small',(index+1)+' / '+group.length));
  function step(dir){
   const b=node('button',dir===1?'→':'←');
   b.type='button';b.setAttribute('aria-label',dir===1?'Next project':'Previous project');
@@ -73,7 +72,7 @@ function select(p,id,immediate=false){
  countries.value=country?.name||'';
  updateList();
  if(!p){
-  readout.innerHTML='<div class="geo-counts"><div><strong>06</strong><small>Countries</small></div><div><strong>32</strong><small>Places</small></div><div><strong>97</strong><small>Records</small></div></div>';
+  readout.replaceChildren(node('p','Select a country or locality to explore its projects.','geo-guide'));
   chosen=null;fly(initial,immediate);return;
  }
  group=p.ids.map(lookup).sort((a,b)=>Number(!!b.image)-Number(!!a.image));
@@ -236,11 +235,7 @@ function paintLabels(){
   ctx.beginPath();ctx.arc(x,y,rad+4,0,7);
   ctx.fillStyle='#0008';ctx.fill();ctx.strokeStyle=selected||cluster?'#ff842e':'#ffffff6a';ctx.lineWidth=1;ctx.stroke();
   ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fillStyle=selected||cluster?'#ff842e':'#fff';ctx.fill();
-  const b=labels.get(p).querySelector('b');
-  const count=new Set([p,...children].flatMap(t=>t.ids)).size;
-  const number=cluster?'+'+children.length:String(count);
-  if(b.textContent!==number)b.textContent=number;
-  const title=cluster?'Zoom to separate '+[p,...children].map(a=>a.name).join(', '):p.name+' · '+count+' portfolio entries';
+  const title=cluster?'Zoom to separate '+[p,...children].map(a=>a.name).join(', '):p.name;
   if(labels.get(p).title!==title)labels.get(p).title=title;
  }
  if(zoom>4){
@@ -408,7 +403,7 @@ async function start(){
  for(const p of places){
   p.v=unit(p.x,p.y);p.nation=p.precision==='Country';
   if(p.nation)ids.set(p.country,p);
-  const el=node('button',p.name);el.type='button';el.append(node('b',String(p.ids.length)));
+  const el=node('button',p.name);el.type='button';
   el.onclick=()=>focusPoint(p);el.hidden=true;
   $('.geo-labels').append(el);labels.set(p,el);
  }

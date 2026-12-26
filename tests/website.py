@@ -13,6 +13,11 @@ font=json.loads((ROOT/"assets/fonts/source.json").read_text())
 for name,sha in font["sha256"].items():assert hashlib.sha256((ROOT/"assets/fonts"/name).read_bytes()).hexdigest()==sha
 for p in ROOT.rglob("*.html"):
     s=BeautifulSoup(p.read_text(),"html.parser")
+    if s.select_one('meta[http-equiv="refresh"]'):
+        assert p.parent.name in ('projects','expertise','contact')
+        assert s.select_one('link[rel=canonical]') and s.select_one('a[href]')
+        continue
+    assert [a.get_text(" ",strip=True).split(" ↗")[0] for a in s.select("header #navigation a")]==["Practice","Project Portfolio","Management Structure","Services","Gallery","Contacts"], p
     assert not s.select_one(".v17-social") and "Official social links pending" not in s.get_text()
     assert s.select_one(".v17-footer-glass a[href$='#careers']")
     a=next((a for a in s.select(".v17-footer-glass a[href]") if a.get_text(" ",strip=True)=="Regional atlas"),None)
@@ -45,7 +50,7 @@ with sync_playwright() as p:
         im=page.locator("#chapter-01 .hero-media img");im.evaluate("(i)=>i.decode()")
         assert im.evaluate("(img)=>{const r=img.getBoundingClientRect();return r.left<=1 && r.right>=innerWidth-1}")
         assert page.evaluate("""()=>{const a=document.querySelector('#chapter-01 .image-credit').getBoundingClientRect(),b=document.querySelector('.chapter-nav').getBoundingClientRect();return !b.width||a.bottom<=b.top||a.right<=b.left}"""),w
-        assert "approved-aerial-" in im.get_attribute("src")
+        assert "naivasha-" in im.get_attribute("src")
         assert im.evaluate("(i)=>getComputedStyle(i).objectFit")=="cover"
         assert page.locator("#chapter-03 .v16-durable").evaluate("(e)=>getComputedStyle(e).backgroundColor")=="rgba(0, 0, 0, 0)"
         assert page.locator("#chapter-03").evaluate("(e)=>getComputedStyle(e).backgroundColor")=="rgb(184, 77, 12)"
@@ -88,7 +93,7 @@ with sync_playwright() as p:
         if engine=="chromium" and w in (390,1440):
             atlas.locator(".v21-map-surface").scroll_into_view_if_needed()
             page.screenshot(path=str(out/f"atlas-{w}.png"),animations="disabled")
-        page.goto(base+"projects/",wait_until="domcontentloaded")
+        page.goto(base+"project-portfolio/",wait_until="domcontentloaded")
         assert page.locator(".directory .work-card").count()==107
         assert page.locator(".directory .work-card:visible").count()==18
         page.locator("[data-v23-more]").click()
@@ -133,10 +138,16 @@ with sync_playwright() as p:
         page.emulate_media(reduced_motion="reduce")
         expect(scene).to_have_css("animation-name","none")
         no_overflow()
-        page.goto(base+"clients/",wait_until="domcontentloaded")
-        assert page.locator(".v21-client-logos img").count()==2 and page.locator(".v21-programme-ledger img").count()==4
+        page.goto(base+"management-structure/",wait_until="domcontentloaded")
+        assert page.locator(".discipline").count()==10
+        page.locator("#civil summary").click()
+        expect(page.locator("#civil figure")).to_be_visible()
+        expect(page.locator("#director figure")).to_be_hidden()
         no_overflow()
-        page.goto(base+"contact/",wait_until="domcontentloaded")
+        page.goto(base+"clients/",wait_until="domcontentloaded")
+        assert page.locator(".identity-mark img").count()==14
+        no_overflow()
+        page.goto(base+"contacts/",wait_until="domcontentloaded")
         assert page.locator(".v23-enquiry-choice a[href^='mailto:']").count()==1
         assert page.locator("#careers").count()==1
         assert not errors,errors
